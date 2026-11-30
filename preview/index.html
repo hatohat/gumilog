@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="53d0a1f4c1"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="51ff020c1c"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -3168,6 +3168,8 @@ a.set-item{text-decoration:none}
         <div class="f"><label for="sf-flavor">味</label><input class="in" id="sf-flavor" autocomplete="off" placeholder="複数の味が入ったものは「アソート」"></div>
       </div>
       <div class="f"><label for="sf-price">値段（円）</label><input class="in num" id="sf-price" type="number" inputmode="numeric" min="0" placeholder="不明な場合は空欄"></div>
+      <!-- バーコードを読んで記録したグミだけ表示されます -->
+      <div class="f" id="sf-jan-f" hidden><label for="sf-jan">バーコードの番号</label><input class="in num" id="sf-jan" inputmode="numeric" autocomplete="off"></div>
     </div>
     <!-- 送信に失敗したときだけ表示されます -->
     <p class="sf-fail" id="sf-fail" hidden>この画面からは送信できませんでした。下のボタンからフォームを開いて送信してください。<br><a class="btn sm" id="sf-fallback" href="#" target="_blank" rel="noopener">フォームを開いて送信</a></p>
@@ -3313,6 +3315,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:218, k:'f', at:'2026-12-01 00:52', t:'バーコードを読んで記録したグミをカタログに提案するとき、バーコードの番号も一緒に送るようにしました。'},
   {v:217, k:'f', at:'2026-11-27 13:38', t:'記録画面に「バーコード」ボタンを追加しました。袋のバーコードをカメラで読むと、カタログや前の記録からグミの名前などを入力します。写真からの読み取りと、番号の入力にも対応しています。カタログにないグミは、そのまま記録すると次からバーコードで呼び出せます。'},
   {v:216, k:'p', at:'2026-11-27 09:56', t:'記録を消したあとも、その記録で獲得した称号が残る不具合を修正しました。アプリを開いたときと記録を変えたときに、記録と称号が合っているかを確認し、合わない称号は取り消します。'},
   {v:215, k:'f', at:'2026-11-27 09:50', t:'データタブに「くわしく」を追加しました。期間を選んで、初めて買ったグミとリピートの割合、味と色、曜日ごとの袋数、おいしさ、1袋の値段、新商品を買った早さ、カタログ制覇率、手持ちの状況を確認できます。メーカー・お店・グミの名前を押すと、その記録の内訳を表示します。'},
@@ -8954,17 +8957,17 @@ document.addEventListener('visibilitychange', () => {
    届いた答えは、catalog.csv に入れる前に人の手で確認します。 */
 const SUGGEST_FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSdGzcsBv4JCY3JmN0GrGf9F9Lev5_NrOsamjaFlChoEgS6tMQ/viewform';
 // フォームの各質問の ID（項目名 → entry 番号）
-const SUGGEST_FIELDS = {name:'entry.1072942396', maker:'entry.146467384', flavor:'entry.1551221881', price:'entry.303233871'};
+const SUGGEST_FIELDS = {name:'entry.1072942396', maker:'entry.146467384', flavor:'entry.1551221881', price:'entry.303233871', jan:'entry.1144630970'};
 // 「カタログに提案する」リンクに付ける属性です。タップするとアプリ内の確認シートが開き、
 // href のフォームはそれが使えないときの予備です
 const sgAttrs = d => `href="${esc(suggestUrl(d))}" target="_blank" rel="noopener" data-suggest="${esc(JSON.stringify(d || {}))}"`;
 // 記録から提案用のデータ（名前・メーカー・味・値段）を取り出します
-const sgData = it => ({name:it.name || '', maker:it.maker || '', flavor:it.flavor || '', price:it.price ?? ''});
+const sgData = it => ({name:it.name || '', maker:it.maker || '', flavor:it.flavor || '', price:it.price ?? '', jan:it.jan || ''});
 // 答えをあらかじめ入れた状態のフォームの URL を返します
 function suggestUrl(it){
   if (!it) return SUGGEST_FORM;
   const q = new URLSearchParams({usp:'pp_url'});
-  for (const [k, f] of Object.entries(SUGGEST_FIELDS)) if (it[k] != null && it[k] !== '') q.set(f, String(it[k]));
+  for (const [k, f] of Object.entries(SUGGEST_FIELDS)) if (f && it[k] != null && it[k] !== '') q.set(f, String(it[k]));
   return SUGGEST_FORM + '?' + q.toString().replace(/\+/g, '%20');   // 文字としての + はすでに %2B になっています
 }
 // 名前がカタログのどれか（味つき・味なしのどちらでも）と一致すれば true を返します
@@ -9188,7 +9191,7 @@ function suggestOffer(it){
   if (!it || it.demo) return null;
   const nf = newFlavorOf(it);
   if (nf){
-    const d = {name:nf.c.n + (nf.flavor ? ' ' + nf.flavor : ''), maker:nf.c.m, flavor:nf.flavor, price:it.price ?? ''};
+    const d = {name:nf.c.n + (nf.flavor ? ' ' + nf.flavor : ''), maker:nf.c.m, flavor:nf.flavor, price:it.price ?? '', jan:it.jan || ''};
     return {text: nf.flavor ? `「${nf.c.n}」の${nf.flavor}は、カタログに登録されていません。` : `「${nf.c.n}」の味が、カタログに登録されていません。`, d};
   }
   if (inCatalog(it.name) || catMatches(it).length) return null;
@@ -9223,6 +9226,9 @@ function openSuggestForm(d){
   $('#sf-maker').value = d.maker || '';
   $('#sf-flavor').value = d.flavor || '';
   $('#sf-price').value = d.price === '' || d.price == null ? '' : d.price;
+  // バーコードの番号は、読んで記録したグミのときだけ欄を出して一緒に送ります
+  $('#sf-jan').value = d.jan || '';
+  $('#sf-jan-f').hidden = !d.jan;
   $('#sf-err').hidden = true;
   $('#sf-fail').hidden = true;
   $('#sf-send').disabled = false;
@@ -9231,7 +9237,7 @@ function openSuggestForm(d){
 }
 // 提案フォームに入力された値をまとめて返します
 function sfValues(){
-  return {name:$('#sf-name').value.trim(), maker:$('#sf-maker').value.trim(), flavor:$('#sf-flavor').value.trim(), price:$('#sf-price').value.trim()};
+  return {name:$('#sf-name').value.trim(), maker:$('#sf-maker').value.trim(), flavor:$('#sf-flavor').value.trim(), price:$('#sf-price').value.trim(), jan:$('#sf-jan').value.replace(/\D/g, '')};
 }
 // 提案を Google フォームに送信します
 async function sendSuggest(){
@@ -9243,7 +9249,7 @@ async function sendSuggest(){
   }
   // 入力のある項目だけを送ります
   const body = new URLSearchParams();
-  for (const [k, f] of Object.entries(SUGGEST_FIELDS)) if (v[k]) body.set(f, v[k]);
+  for (const [k, f] of Object.entries(SUGGEST_FIELDS)) if (f && v[k]) body.set(f, v[k]);
   const btn = $('#sf-send');
   btn.disabled = true;
   btn.textContent = '送信中…';
