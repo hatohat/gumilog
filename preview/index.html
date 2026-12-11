@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="6dcbd31496"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="18d4d18097"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -1514,6 +1514,16 @@ input[type=range] {
 .scan-num{display:flex;gap:6px;flex:1;min-width:200px}
 .scan-num .in{padding:7px 10px}
 .scan-num .btn{white-space:nowrap;flex:none}
+.scan-miss{text-align:center;padding:6px 4px 0}
+.scan-miss .sm-ic{width:52px;height:52px;margin:4px auto 8px;border-radius:50%;background:var(--accent-soft);color:var(--accent-text);display:flex;align-items:center;justify-content:center}
+.scan-miss .sm-ic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.scan-miss .sm-t{font-weight:700;font-size:15px;line-height:1.5;margin:0 0 6px}
+.scan-miss .sm-code{font-size:18px;letter-spacing:.08em;margin:0 0 8px;color:var(--ink-2)}
+.scan-miss .hint{margin:0 0 4px;text-align:left}
+#sh-scan.missing .scan-box,#sh-scan.missing .scan-tip,#sh-scan.missing .scan-alt,#sh-scan.missing #scan-err{display:none}
+.jan-chip{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border-radius:10px;padding:4px 4px 4px 10px;align-self:flex-start}
+.jan-chip b{color:var(--ink);font-weight:700;letter-spacing:.04em}
+.jan-chip .btn.sm{padding:3px 9px}
 .ac-hint {
   font-size:12px;
   color:var(--ink-2);
@@ -2975,6 +2985,8 @@ a.set-item{text-decoration:none}
           <div class="ac-list" id="ac-list" role="listbox" aria-label="グミの候補" hidden></div>
         </div>
         <div class="ac-hint" id="ac-hint" hidden></div>
+        <!-- 読み取ったバーコードの番号（記録と一緒に保存します） -->
+        <div class="jan-chip" id="f-jan-chip" hidden><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg><span>バーコード <b class="num" id="f-jan-v"></b></span><button type="button" class="btn sm ghost" id="f-jan-x">外す</button></div>
         <span class="err" id="f-err" hidden>グミの名前を入力してください</span>
       </div>
       <!-- メーカーと味 -->
@@ -3014,6 +3026,14 @@ a.set-item{text-decoration:none}
     <div class="scan-box"><video id="scan-video" playsinline muted autoplay></video><div class="scan-frame" aria-hidden="true"></div><p class="scan-msg" id="scan-msg" hidden></p></div>
     <p class="hint scan-tip">袋のバーコードを、枠の中に横向きに写してください。</p>
     <p class="err" id="scan-err" hidden></p>
+    <!-- 読んだ番号のグミが見つからなかったときに、カメラの代わりに出します -->
+    <div class="scan-miss" id="scan-miss" hidden>
+      <div class="sm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg></div>
+      <p class="sm-t">このバーコードのグミは、<br>まだ登録されていません</p>
+      <p class="sm-code num" id="scan-miss-code"></p>
+      <p class="hint">名前を入れて記録すると、番号も一緒に保存され、次からこのバーコードで呼び出せます。記録したあと、番号つきでカタログに提案することもできます。</p>
+      <div class="sheet-actions sg-actions"><button class="btn ghost" type="button" id="scan-again">もう一度読む</button><button class="btn primary" type="button" id="scan-use">名前を入れて記録する</button></div>
+    </div>
     <div class="scan-alt">
       <label class="btn sm ghost" for="scan-file"><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m21 15.5-4.8-4.8L6 20.5"/></svg>写真から読む</label><input type="file" id="scan-file" accept="image/*" hidden>
       <form class="scan-num" id="scan-num-form" novalidate><input class="in num" id="scan-num" inputmode="numeric" maxlength="16" placeholder="番号（13けた）" autocomplete="off" aria-label="バーコードの番号"><button class="btn sm" type="submit">決定</button></form>
@@ -3315,6 +3335,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:221, k:'f', at:'2026-12-11 21:02', t:'まだ登録されていないバーコードを読んだときに、その場で「まだ登録されていません」と表示し、「名前を入れて記録する」「もう一度読む」を選べるようにしました。記録画面には読み取った番号を表示します。また、カタログにあるグミでも番号が登録されていなければ、記録したあとに番号を知らせる案内を表示します。'},
   {v:220, k:'p', at:'2026-12-11 20:56', t:'「カタログと名前をそろえる」の候補が出にくい不具合を修正しました。「〜風味」や「&」の有無など、味の書き方が少し違う記録や、カタログにない味に見える記録にも、近いグミを候補として表示します。'},
   {v:219, k:'p', at:'2026-12-01 00:56', t:'「先月のまとめを共有してみませんか？」の「共有する」を押しても反応しない不具合と、「カタログと名前をそろえますか？」の「合わせる」を押すと、まとめの画像の画面も開く不具合を修正しました。'},
   {v:218, k:'f', at:'2026-12-01 00:52', t:'バーコードを読んで記録したグミをカタログに提案するとき、バーコードの番号も一緒に送るようにしました。'},
@@ -8177,6 +8198,7 @@ function openForm(base, mode){
   F.photoDel = false;
   // バーコードの番号：「直す」「また買った」は元の記録のものを引き継ぎ、新しい記録は読み取るまで空です
   F.jan = mode === 'new' ? '' : (b.jan || '');
+  janChip();
   $('#f-err').hidden = true;
   // すでに値が入っている項目は「触った」扱いにして、自動の入力候補で上書きしないようにします。
   F.touched = new Set(mode === 'edit' ? ['maker','flavor','price','color','hard','sour'] : mode === 'again' ? ['color','hard','sour'] : []);
@@ -8768,10 +8790,11 @@ function janLookup(code){
 // 読み取った番号 code を記録画面に入れます
 function janApply(code){
   F.jan = code;
+  janChip();
   const r = janLookup(code);
   if (!r){
     closeAC();
-    setHint(`このバーコード（${code}）のグミは、まだカタログにありません。名前を入れて記録すると、次からはこのバーコードで呼び出せます。`);
+    setHint('まだ登録されていないグミです。名前を入れて記録すると、次からこのバーコードで呼び出せます。');
     $('#f-name').focus();
     return;
   }
@@ -8789,7 +8812,7 @@ function janApply(code){
 }
 
 // 読み取りの状態です（stream：カメラ、tok：読み取りの回ごとの番号（止めたら増やします）、det：読み取る関数、last・hits：同じ番号が続けて読めた回数）
-const SCAN = {stream:null, tok:0, timer:0, det:null, last:'', hits:0, cv:null, resume:false};
+const SCAN = {stream:null, tok:0, timer:0, det:null, last:'', hits:0, cv:null, resume:false, miss:''};
 // script タグで src を読み込みます（読み込み済みなら何もしません）
 function loadScript(src){
   if (document.querySelector(`script[src="${src}"]`) && window.ZXing) return Promise.resolve();
@@ -8890,11 +8913,48 @@ function scanStop(){
   if (v) v.srcObject = null;
 }
 // 番号が読めたら、画面を閉じて記録画面に入れます
+// 見つからなかったときは、画面を閉じずに「まだ登録されていません」と、次にできることを出します
 function scanDone(code){
   if (navigator.vibrate) try { navigator.vibrate(40); } catch(e){}
+  if (!janLookup(code)){
+    scanStop();
+    SCAN.miss = code;
+    $('#scan-miss-code').textContent = code;
+    scanMsg('');
+    $('#sh-scan').classList.add('missing');
+    $('#scan-miss').hidden = false;
+    return;
+  }
   closeSheet('#sh-scan');
   janApply(code);
 }
+// 「まだ登録されていません」の表示をやめて、読み取りの画面に戻します
+function scanUnmiss(){
+  SCAN.miss = '';
+  $('#sh-scan').classList.remove('missing');
+  $('#scan-miss').hidden = true;
+}
+// 記録画面の名前の下に、記録と一緒に保存するバーコードの番号を出します（番号がなければ隠します）
+function janChip(){
+  $('#f-jan-v').textContent = F.jan || '';
+  $('#f-jan-chip').hidden = !F.jan;
+}
+$('#scan-again').addEventListener('click', () => {
+  scanUnmiss();
+  scanErr('');
+  scanStart();
+});
+$('#scan-use').addEventListener('click', () => {
+  const code = SCAN.miss;
+  closeSheet('#sh-scan');
+  scanUnmiss();
+  janApply(code);
+});
+$('#f-jan-x').addEventListener('click', () => {
+  F.jan = '';
+  janChip();
+  setHint('');
+});
 // 画像ファイル file からバーコードを読みます（読めなければ横向きにしてもう一度試します）
 async function scanPhoto(file){
   scanErr('');
@@ -8928,6 +8988,7 @@ function fileImg(file){
   });
 }
 $('#f-scan').addEventListener('click', () => {
+  scanUnmiss();
   scanErr('');
   $('#scan-num').value = '';
   openSheet('#sh-scan');
@@ -9212,9 +9273,18 @@ function suggestOffer(it){
     const d = {name:nf.c.n + (nf.flavor ? ' ' + nf.flavor : ''), maker:nf.c.m, flavor:nf.flavor, price:it.price ?? '', jan:it.jan || ''};
     return {text: nf.flavor ? `「${nf.c.n}」の${nf.flavor}は、カタログに登録されていません。` : `「${nf.c.n}」の味が、カタログに登録されていません。`, d};
   }
-  if (inCatalog(it.name) || strongMatch(it)) return null;
+  if (inCatalog(it.name) || strongMatch(it)){
+    // カタログにあるグミでも、読み取った番号がカタログになければ、番号を知らせるおさそいを出します（同じ番号は1回だけ）
+    if (janUnknown(it) && !lsGet(LS_JANASK, []).includes(it.jan))
+      return {text:`「${it.name}」のバーコードの番号（${it.jan}）は、まだカタログに登録されていません。番号を知らせると、次からみんながバーコードで呼び出せるようになります。`, d:sgData(it), jan:it.jan};
+    return null;
+  }
   return {text:`「${it.name}」は、カタログに登録されていません。`, d:sgData(it)};
 }
+// 番号を知らせるおさそいを出した番号の一覧です（同じ番号では2回出しません）
+const LS_JANASK = 'gumilog-pv.janAsk.v1';
+// 記録 it に、カタログにないバーコードの番号が付いていれば true を返します
+const janUnknown = it => !!(it && it.jan && !it.demo && !janCatMap().has(it.jan));
 // おさそいを出すタイマーの番号
 let suggestT = 0;
 // 保存した記録 it がカタログにないグミなら、少し待ってから提案のシートを開きます
@@ -9225,6 +9295,7 @@ function offerSuggest(it){
   // クマがびんに落ちたあとに出します
   suggestT = setTimeout(() => {
     if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) return;   // 別の画面が開いていれば出しません（詳細シートでも提案できます）
+    if (o.jan) lsSet(LS_JANASK, [...lsGet(LS_JANASK, []), o.jan].slice(-200));
     $('#sg-text').textContent = o.text;
     $('#sg-go').href = suggestUrl(o.d);
     $('#sg-go').dataset.suggest = JSON.stringify(o.d);
@@ -9354,6 +9425,7 @@ function openDetail(id){
     <div class="note" id="dt-note-top" ${it.note ? '' : 'hidden'}>${esc(it.note || '')}</div>
     ${needsMatch(it) ? matchHTML(it) : ''}
     ${newFlavorOf(it) && !(needsMatch(it) && strongMatch(it)) ? newFlavorHTML(it, newFlavorOf(it)) : ''}
+    ${inCatalog(it.name) && janUnknown(it) ? `<p class="suggest hint">この記録のバーコードの番号（${esc(it.jan)}）は、まだカタログにありません。<a ${sgAttrs(sgData(it))}>番号を知らせる</a>と、次からみんながバーコードで呼び出せるようになります。</p>` : ''}
     ${!it.demo && !inCatalog(it.name) && !newFlavorOf(it) && !(needsMatch(it) && strongMatch(it)) ? `<p class="suggest hint">カタログにないグミです。<a ${sgAttrs(sgData(it))}>カタログに提案する</a>と、名前の候補に追加される場合があります。</p>` : ''}
     <div class="dt-status"><span class="lbl">食べた？</span><div class="seg" id="dt-status" role="radiogroup" aria-label="食べたかどうか">${STATUS.map(x => `<button type="button" role="radio" data-status="${x.k}" aria-checked="${statusOf(it) === x.k}" ${it.demo ? 'disabled' : ''}>${x.n}</button>`).join('')}</div>
       ${it.demo ? '' : `<div class="dt-rate" id="dt-rate" ${statusOf(it) !== 'unopened' && !it.rating ? '' : 'hidden'}>
