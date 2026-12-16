@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="81e57ea243"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="f6977b490c"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -3338,6 +3338,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:222, k:'f', at:'2026-12-17 02:54', t:'店舗限定のグミを名前の候補やバーコードから選んだとき、限定のお店が1つに決まる場合は、買ったお店にそのお店を入れておくようにしました。'},
   {v:221, k:'f', at:'2026-12-11 21:02', t:'まだ登録されていないバーコードを読んだときに、その場で「まだ登録されていません」と表示し、「名前を入れて記録する」「もう一度読む」を選べるようにしました。記録画面には読み取った番号を表示します。また、カタログにあるグミでも番号が登録されていなければ、記録したあとに番号を知らせる案内を表示します。'},
   {v:220, k:'p', at:'2026-12-11 20:56', t:'「カタログと名前をそろえる」の候補が出にくい不具合を修正しました。「〜風味」や「&」の有無など、味の書き方が少し違う記録や、カタログにない味に見える記録にも、近いグミを候補として表示します。'},
   {v:219, k:'p', at:'2026-12-01 00:56', t:'「先月のまとめを共有してみませんか？」の「共有する」を押しても反応しない不具合と、「カタログと名前をそろえますか？」の「合わせる」を押すと、まとめの画像の画面も開く不具合を修正しました。'},
@@ -8197,6 +8198,8 @@ function openForm(base, mode){
   if (mode === 'again' && F.tags.includes('新商品') && !isRecent(relForName(b.name), $('#f-date').value)) F.tags = F.tags.filter(t => t !== '新商品');
   // 「また買った」で、カタログで店舗限定の商品なら「店舗限定」タグを付けます
   if (mode === 'again' && !F.tags.includes('店舗限定') && limForName(b.name)) F.tags = [...F.tags, '店舗限定'];
+  // 「また買った」で前の記録にお店がなければ、店舗限定のお店（1つに決まるとき）を入れておきます
+  if (mode === 'again' && !$('#f-shop').value.trim() && limShop(limForName(b.name))) $('#f-shop').value = limShop(limForName(b.name));
   F.photo = null;
   F.photoDel = false;
   // バーコードの番号：「直す」「また買った」は元の記録のものを引き継ぎ、新しい記録は読み取るまで空です
@@ -8429,11 +8432,28 @@ function applyCand(c, note){
   }
   // 店舗限定の商品なら「店舗限定」タグを付けます
   if (c.lim && !F.touched.has('tags') && !F.tags.includes('店舗限定')) F.tags = [...F.tags, '店舗限定'];
+  // 店舗限定のお店が1つに決まるなら、買ったお店が空のときだけ、そのお店を入れておきます
+  const ls = limShop(c.lim);
+  let shopNote = '';
+  if (ls && !$('#f-shop').value.trim()){
+    $('#f-shop').value = ls;
+    $('#f-shop').classList.add('guessed');
+    shopNote = `${esc(ls)}限定の商品なので、買ったお店に入れました。`;
+  }
   // 発売から間もない（発売から30日以内の）商品なら「新商品」タグを付けます
   if (c.rel && isRecent(c.rel, $('#f-date').value) && !F.touched.has('tags') && !F.tags.includes('新商品')) F.tags = [...F.tags, '新商品'];
   syncFormUI();
   closeAC();
-  if (note) setHint(note);
+  if (note || shopNote) setHint((note || '') + shopNote);
+}
+// 店舗限定のお店の書き方 lim から、買ったお店に入れる名前を返します。
+// 「マツモトキヨシ・ココカラファイン」「PPIHグループ（ドン・キホーテなど）」のように1つに決まらないものや、
+// 「一部の企業」のようにお店ではないものは '' です。お店の候補（チップ）と同じお店なら、チップの書き方にそろえます
+const LIM_NOT_SHOP = ['一部の企業', 'JR東日本'];
+function limShop(lim){
+  const v = String(lim || '').trim();
+  if (!v || /[・、,，\/／＆&（(]/.test(v) || LIM_NOT_SHOP.includes(v)) return '';
+  return S.shops.find(x => norm(x) === norm(v)) || v;
 }
 
 // 候補をどこから入力したかを説明する文章を返します
@@ -8637,10 +8657,11 @@ function wireForm(){
     const b = e.target.closest('[data-shop]');
     if (b){
       $('#f-shop').value = $('#f-shop').value === b.dataset.shop ? '' : b.dataset.shop;
+      $('#f-shop').classList.remove('guessed');   // 自分で選んだので、自動で入った印を外します
       syncFormUI();
     }
   });
-  $('#f-shop').addEventListener('input', syncFormUI);
+  $('#f-shop').addEventListener('input', () => { $('#f-shop').classList.remove('guessed'); syncFormUI(); });
   // タグを付けたり外したりする
   $('#f-tags').addEventListener('click', e => {
     const b = e.target.closest('[data-tag]');
