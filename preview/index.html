@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="19c5267cd2"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="5b2603851b"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -1521,13 +1521,10 @@ input[type=range] {
 .scan-miss .sm-code{font-size:18px;letter-spacing:.08em;margin:0 0 8px;color:var(--ink-2)}
 .scan-miss .hint{margin:0 0 4px;text-align:left}
 #sh-scan.missing .scan-box,#sh-scan.missing .scan-tip,#sh-scan.missing .scan-alt,#sh-scan.missing #scan-err{display:none}
-.qty{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.qty-open{align-self:flex-start;background:none;border:0;padding:0;font-size:12px;color:var(--ink-2);text-decoration:underline;cursor:pointer}
-.qty-b{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:700 18px/1 var(--f-body,inherit);display:grid;place-items:center;cursor:pointer}
-.qty-b:disabled{opacity:.35;cursor:default}
-.qty-v{font-size:14px;color:var(--ink-2);min-width:42px;text-align:center}
-.qty-v b{font-size:20px;color:var(--ink);margin-right:2px}
-.qty-h{flex:1;min-width:160px;font-size:12px}
+.f.qty{flex-direction:row;align-items:center;gap:8px}
+.f.qty > label{margin:0}
+.qty-sel{width:auto;padding:5px 10px;font-size:13px}
+.qty-h{font-size:12px}
 .ac-hint .miss-note{display:block;background:var(--accent-soft);color:var(--ink);border-radius:10px;padding:8px 10px;line-height:1.6}
 .ac-hint .miss-note b{color:var(--accent-text)}
 .jan-chip{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border-radius:10px;padding:4px 4px 4px 10px;align-self:flex-start}
@@ -3017,9 +3014,7 @@ a.set-item{text-decoration:none}
         <div class="f"><label for="f-date">日付</label><input class="in" id="f-date" type="date"></div>
       </div>
       <!-- 同じグミをまとめて何袋か買ったとき（新しく記録するときだけ表示します） -->
-      <div class="f" id="f-qty-f"><button type="button" class="qty-open" id="f-qty-open">まとめて買った？</button>
-        <div class="qty" id="f-qty" hidden><span class="fl-t">袋数</span><button type="button" class="qty-b" id="f-qty-m" aria-label="1袋へらす">−</button><span class="qty-v num"><b id="f-qty-v">1</b>袋</span><button type="button" class="qty-b" id="f-qty-p" aria-label="1袋ふやす">＋</button>
-          <span class="hint qty-h" id="f-qty-h"></span></div></div>
+      <div class="f qty" id="f-qty-f"><label for="f-qty">袋数</label><select class="in qty-sel" id="f-qty"><option value="1">1袋</option><option value="2">2袋</option><option value="3">3袋</option><option value="4">4袋</option><option value="5">5袋</option><option value="6">6袋</option><option value="7">7袋</option><option value="8">8袋</option><option value="9">9袋</option><option value="10">10袋</option><option value="11">11袋</option><option value="12">12袋</option><option value="13">13袋</option><option value="14">14袋</option><option value="15">15袋</option><option value="16">16袋</option><option value="17">17袋</option><option value="18">18袋</option><option value="19">19袋</option><option value="20">20袋</option></select><span class="hint qty-h" id="f-qty-h"></span></div>
       <div class="f"><span class="fl-t">食べた？</span><div class="seg" id="f-status" role="radiogroup" aria-label="食べたかどうか"></div></div>
       <div class="f"><label for="f-note">ひとこと</label><textarea class="in" id="f-note" placeholder="味が濃くておいしい"></textarea></div>
       <div class="f"><span class="fl-t">タグ</span><div class="chips" id="f-tags"></div></div>
@@ -8188,9 +8183,7 @@ function limForName(name){
 }
 // 袋数の表示を今の F.qty に合わせます。2袋以上なら、保存ボタンにも袋数を出します
 function qtyUI(){
-  $('#f-qty-v').textContent = F.qty;
-  $('#f-qty-m').disabled = F.qty <= 1;
-  $('#f-qty-p').disabled = F.qty >= 20;
+  $('#f-qty').value = String(F.qty);
   $('#f-qty-h').textContent = F.qty > 1 ? '値段は1袋あたり' : '';
   if (!F.editing) $('#f-save').textContent = F.qty > 1 ? `${F.qty}袋を記録する` : '記録する';
 }
@@ -8217,8 +8210,6 @@ function openForm(base, mode){
   // 袋数：新しく記録するときだけ選べます（「直す」は1件の記録を直すので出しません）
   F.qty = 1;
   $('#f-qty-f').hidden = mode === 'edit';
-  $('#f-qty').hidden = true;
-  $('#f-qty-open').hidden = false;
   qtyUI();
   F.tags = [...(b.tags || [])];
   // 「また買った」では、新商品の時期（発売から30日）を過ぎていれば「新商品」タグを外します
@@ -8690,10 +8681,8 @@ function wireForm(){
   });
   $('#f-shop').addEventListener('input', () => { $('#f-shop').classList.remove('guessed'); syncFormUI(); });
   // 袋数を1袋ずつ増やす・減らす（1〜20袋）
-  // 「まとめて買った？」を押すと袋数の欄が開きます（2袋から）
-  $('#f-qty-open').addEventListener('click', () => { $('#f-qty-open').hidden = true; $('#f-qty').hidden = false; F.qty = 2; qtyUI(); });
-  $('#f-qty-m').addEventListener('click', () => { F.qty = Math.max(1, F.qty - 1); qtyUI(); });
-  $('#f-qty-p').addEventListener('click', () => { F.qty = Math.min(20, F.qty + 1); qtyUI(); });
+  // 袋数を選ぶ（同じグミをまとめて買ったとき）
+  $('#f-qty').addEventListener('change', () => { F.qty = +$('#f-qty').value || 1; qtyUI(); });
   // タグを付けたり外したりする
   $('#f-tags').addEventListener('click', e => {
     const b = e.target.closest('[data-tag]');
