@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="a1f7d40d23"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="8e81629b32"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -2733,12 +2733,15 @@ a.set-item{text-decoration:none}
   white-space:nowrap;
   cursor:pointer
 }
-.cat-open svg{width:17px;height:17px;fill:none;stroke:var(--accent-text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.cat-open svg{width:17px;height:17px;fill:none;stroke:var(--accent-text);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
 /* 件数が変わってもシートの高さが変わらないよう、いつもいっぱいまで広げます */
 #sh-cat .sheet-p{height:100%}
 /* 検索欄と絞り込み（一覧をスクロールしても上に残ります） */
 .cat-tools{flex:none;display:flex;flex-direction:column;gap:8px;padding:0 16px 10px;border-bottom:1px solid var(--line)}
-.cat-tools .search{padding:9px 16px}
+.cat-tools .search{padding:9px 16px 9px 40px}
+/* 検索欄の左の虫眼鏡 */
+.cat-search{position:relative;display:block}
+.cat-search svg{position:absolute;left:14px;top:50%;width:19px;height:19px;margin-top:-9.5px;fill:none;stroke:var(--ink-2);stroke-width:2.2;stroke-linecap:round;pointer-events:none}
 .cat-chips {
   flex-wrap:nowrap;
   overflow-x:auto;
@@ -3285,7 +3288,7 @@ a.set-item{text-decoration:none}
     <div class="sheet-h"><h2 id="cat-title">グミカタログ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
     <!-- 検索欄と絞り込み。一覧をスクロールしても、ここは上に残ります -->
     <div class="cat-tools">
-      <input class="search" id="cat-q" type="search" placeholder="商品名・メーカー・味でさがす" aria-label="カタログを検索" autocomplete="off" enterkeyhint="search">
+      <label class="cat-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input class="search" id="cat-q" type="search" placeholder="商品名・メーカー・味でさがす" aria-label="カタログを検索" autocomplete="off" enterkeyhint="search"></label>
       <div class="chips cat-chips" id="cat-chips"></div>
       <div class="cat-colors" id="cat-colors" role="group" aria-label="味の色でしぼる"></div>
     </div>
@@ -3500,7 +3503,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
   {v:232, k:'f', at:'2026-12-22 01:48', t:'記録画面の「バーコード」ボタンを大きく、見つけやすくしました。'},
-  {v:231, k:'f', at:'2026-12-22 01:48', t:'グミカタログを見られるようにしました。ログの年月の右にある「カタログ」から開き、商品名・メーカー・味・値段・味の色などでさがせます。商品を選ぶと、味ごとにそのまま記録できます。'},
+  {v:231, k:'f', at:'2026-12-22 01:48', t:'グミカタログを見られるようにしました。ログの年月の右にある「カタログ検索」から開き、商品名・メーカー・味・値段・味の色などでさがせます。商品を選ぶと、味ごとにそのまま記録できます。'},
   {v:230, k:'f', at:'2026-12-22 01:48', t:'海外のグミ（輸入品）かどうかを、カタログの情報をもとに判定するようにしました。'},
   {v:229, k:'f', at:'2026-12-22 01:48', t:'色に「もも」を追加しました。桃・ピーチ・さくら味のグミは、自動でもも色になります。'},
   {v:228, k:'f', at:'2026-12-22 01:48', t:'称号のくわしい画面に、条件に当てはまった記録（最近記録したグミ・お店・メーカーなど）を表示するようにしました。'},
@@ -10707,7 +10710,7 @@ function renderSettings(){
     <div class="set-grp" ${g === 'catalog' ? '' : 'hidden'}>
     <div class="panel"><h3>グミカタログ</h3>
       <p>名前の候補に使用するカタログです。メーカーの公式サイトをもとに更新しています。</p>
-      <div class="btn-row"><button type="button" class="btn sm" data-catopen>カタログを見る</button><a class="btn sm" ${sgAttrs({})}>新しいグミを提案する</a></div>
+      <div class="btn-row"><button type="button" class="btn sm" data-catopen>カタログを検索する</button><a class="btn sm" ${sgAttrs({})}>新しいグミを提案する</a></div>
       <p class="hint" style="margin:0">カタログにないグミは、フォームから提案できます。確認後にカタログへ追加します。</p>
       ${CAT_PROBLEMS.length ? `<p class="cat-problems">カタログの表に読めない所があります（その行は空欄として扱っています）：<br>${CAT_PROBLEMS.slice(0, 10).map(esc).join('<br>')}${CAT_PROBLEMS.length > 10 ? `<br>ほか${CAT_PROBLEMS.length - 10}件` : ''}</p>` : ''}
       <p>登録数：<b class="num">${catList().length}</b>シリーズ　最終更新：${esc(REMOTE_CAT_AT || CATALOG_AT)}</p></div>
@@ -10923,8 +10926,8 @@ $('#q').addEventListener('input', e => {
    ログの年月の右にある「カタログ」から開きます。カタログにあるグミを、名前・メーカー・味・値段などでさがせます。
    商品をタップすると味ごとの一覧が開き、そこからそのまま記録をはじめられます。 */
 
-// ログの年月の右に置く入口ボタンです（本のアイコン）
-const CAT_OPEN_BTN = '<button type="button" class="cat-open" data-catopen aria-label="グミカタログを見る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg>カタログ</button>';
+// ログの年月の右に置く入口ボタンです（さがせることが分かるよう、虫眼鏡のアイコンにします）
+const CAT_OPEN_BTN = '<button type="button" class="cat-open" data-catopen aria-label="グミカタログを検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>カタログ検索</button>';
 // 値段でしぼるときの区切りです（税込みの値段が lo より高く hi 以下）
 const CAT_PRICES = [{k:'', n:'値段'}, {k:'150', n:'〜150円', lo:-1, hi:150}, {k:'200', n:'151〜200円', lo:150, hi:200},
   {k:'300', n:'201〜300円', lo:200, hi:300}, {k:'500', n:'301〜500円', lo:300, hi:500}, {k:'max', n:'501円〜', lo:500, hi:Infinity}];
