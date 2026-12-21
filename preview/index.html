@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="360019337e"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="02fcbaa9a0"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -2412,6 +2412,36 @@ a.set-item{text-decoration:none}
   filter:drop-shadow(0 0 3px rgba(185,164,255,.6))
 }
 /* 称号のくわしい画面 */
+/* 条件に効いた記録（最近のグミ・お店など） */
+.ach-ex {
+  margin:0 0 12px
+}
+.ach-ex-h {
+  margin:0 0 6px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--ink-2)
+}
+.ach-ex-list {
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px
+}
+.ach-ex-list span {
+  padding:4px 10px;
+  border-radius:999px;
+  background:var(--surface-2);
+  font-size:12px;
+  color:var(--ink);
+  max-width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.ach-ex-list span.more {
+  background:none;
+  color:var(--ink-2)
+}
 .ach-hero {
   display:flex;
   justify-content:center;
@@ -3344,6 +3374,9 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:228, k:'f', at:'2026-12-22 00:30', t:'称号のくわしい画面に、条件に当てはまった記録（最近記録したグミ・お店・メーカーなど）を表示するようにしました。'},
+  {v:227, k:'p', at:'2026-12-22 00:30', t:'「グミの開拓者」「知る人ぞ知るメーカー」「新しい味の発見者」が、記録したあとにカタログが更新されると数えられなくなる不具合を修正しました。記録した時点でカタログになかったものを数えます。'},
+  {v:226, k:'f', at:'2026-12-22 00:30', t:'称号の条件を見直しました。「グミコレクター」「発売日ハンター」「月間グミ王」の段階を変更し、「アソート好き」を「レインボー好き」に名前を変えました。'},
   {v:225, k:'f', at:'2026-12-22 00:30', t:'「ちがう」を選んだグミでも、その後カタログに近いグミが追加された場合は、改めて候補を表示するようにしました。'},
   {v:224, k:'p', at:'2026-12-22 00:30', t:'「カタログと名前をそろえる」で、味と「グミ」の部分だけが同じ別の商品が候補に表示される不具合を修正しました。また、同じシリーズの別の商品（「忍者めし×たまごっち」など）にある味で記録したグミにも、その商品を候補として表示するようにしました。'},
   {v:223, k:'f', at:'2026-12-17 02:59', t:'記録画面に「袋数」を追加しました。同じグミをまとめて買ったときに、袋の数だけまとめて記録できます。'},
@@ -4634,6 +4667,18 @@ function bestStreak(list){
     // 前の日のちょうど翌日なら続きとして数え、そうでなければ 1 から数え直します
     if (prev && (d - prev) / 86400000 === 1) cur++; else cur = 1;
     best = Math.max(best, cur);
+    prev = d;
+  }
+  return best;
+}
+// いちばん長く続いた記録の、はじめと終わりの日 [はじめ, 終わり] を返します（記録がなければ null）
+function streakRange(list){
+  const days = [...new Set(list.map(i => i.date))].sort();
+  let best = null, bestLen = 0, len = 0, start = null, prev = null;
+  for (const s of days){
+    const d = parseYmd(s);
+    if (prev && (d - prev) / 86400000 === 1) len++; else { len = 1; start = s; }
+    if (len > bestLen){ bestLen = len; best = [start, s]; }
     prev = d;
   }
   return best;
@@ -6619,6 +6664,56 @@ const ACH_MAKERS = [
   ['lotte', 'ロッテ', /ロッテ|lotte/i], ['trolli', 'トローリ', /トローリ|trolli/i],
 ];
 
+/* ---- 記録した時点で、カタログに載っていなかったかどうか ----
+   「グミの開拓者」「知る人ぞ知るメーカー」「新しい味の発見者」は、記録したときにカタログになかったものを数えます。
+   新しい記録には、保存するときに印（nc：グミ、nm：メーカー、nf：味）を付けます。あとでカタログに載っても印は変えないので、
+   カタログが更新されても数は減りません。印のない古い記録は、カタログの追加日と記録した日をくらべて判断します。 */
+// 記録を作った日です（時刻のない古い記録は、買った日）
+const recDay = i => i.createdAt ? ymd(new Date(i.createdAt)) : i.date;
+// カタログの名前ごと・メーカーごとの追加日です（追加日のない行は ''＝前から載っていた、とみます）
+let catAtCache = null;
+function catAt(){
+  catList();
+  if (catAtCache && catAtCache.src === catCache.list) return catAtCache;
+  const name = new Map(), maker = [];
+  for (const c of catCache.list){
+    [c.n, ...(c.f || []).map(f => catName(c, f))].forEach(n => name.set(norm(n), c.added || ''));
+    maker.push([norm(c.m), c.added || '']);
+  }
+  return catAtCache = {src:catCache.list, name, maker, memo:new Map()};
+}
+// メーカー m がカタログに載っているか（day を渡すと、その日より前に載っていたか）。
+// 「カネカ」と「カネカ食品」、「UHA」と「UHA味覚糖」のように、片方がもう片方に含まれていれば同じメーカーとみます
+function makerInCat(m, day){
+  const k = norm(m);
+  if (!k) return false;
+  return catAt().maker.some(([cm, ad]) => cm && (cm === k || (Math.min(cm.length, k.length) >= 2 && (cm.includes(k) || k.includes(cm)))) && (!day || !ad || ad < day));
+}
+// いまのカタログで、記録 it に付ける印です（保存するときに使います）
+function catFlags(it){
+  const nf = newFlavorOf(it);
+  return {
+    nc: !inCatalog(it.name) && !catMatches(it).some(m => m.score >= 0.8),
+    nm: !!(it.maker || '').trim() && !makerInCat(it.maker),
+    nf: !!(nf && nf.flavor),
+  };
+}
+// 印のない古い記録の印を、カタログの追加日から求めます（記録した日と同じ日か後にカタログに載ったものは、なかったとみます）
+function legacyFlags(i){
+  const at = catAt(), key = [i.id, i.name, i.maker, i.flavor, recDay(i)].join('\n');
+  let v = at.memo.get(key);
+  if (v) return v;
+  const day = recDay(i), ad = at.name.get(norm(i.name)), nf = newFlavorOf(i);
+  v = {
+    nc: ad === undefined || (ad !== '' && day <= ad),
+    nm: !!(i.maker || '').trim() && !makerInCat(i.maker, day),
+    nf: !!(nf && nf.flavor),
+  };
+  at.memo.set(key, v);
+  return v;
+}
+const flagsOf = i => typeof i.nc === 'boolean' ? {nc:i.nc, nm:!!i.nm, nf:!!i.nf} : legacyFlags(i);
+
 // 称号の計算に使う、記録から集めた材料です。称号ごとに何度も同じ計算をしないよう、まとめて 1 回だけ作ります。
 function achCtx(L = realItems()){
   const text = i => String((i.name || '') + ' ' + (i.flavor || '')).normalize('NFKC');
@@ -6631,47 +6726,39 @@ function achCtx(L = realItems()){
     spendMonth.set(ym(i.date), (spendMonth.get(ym(i.date)) || 0) + spendOf(i));
     perName.set(i.name, (perName.get(i.name) || 0) + 1);
   });
-  // カタログに載った日（追加日）を、候補の名前ごとに引けるようにします（「グミの開拓者」で使います）。
-  const addedAt = new Map();
-  for (const c of catList()){
-    if (!c.added) continue;
-    [c.n, ...(c.f || []).map(f => catName(c, f))].forEach(n => addedAt.set(norm(n), c.added));
-  }
   // カタログの発売日を、候補の名前ごとに引けるようにします（「発売日ハンター」で使います）。
-  const relAt = new Map(), catMakers = new Set();
+  const relAt = new Map();
   for (const c of catList()){
-    catMakers.add(norm(c.m));
     if (c.rel) relAt.set(norm(c.n), c.rel);
     (c.f || []).forEach(f => { const r = relOf(c, f); if (r) relAt.set(norm(catName(c, f)), r); });
   }
+  // 発売日から 7 日以内に記録した袋かどうか（発売日ハンター）
+  const isRel = i => {
+    const r = relAt.get(norm(i.name));
+    if (!r) return false;
+    const days = (parseYmd(i.date) - parseYmd(r)) / 86400000;
+    return days >= 0 && days <= 7;
+  };
   // ニッポンエールで記録した都道府県
   const prefs = new Set();
   L.filter(i => /ニッポンエール|JA全農/.test(String(i.name) + String(i.maker))).forEach(i => (text(i).match(PREF_RE) || []).forEach(p => prefs.add(p)));
   return {
-    L, text, prefs,
+    L, text, prefs, isRel,
     names: new Set(L.map(i => i.name)),
     maxDay: maxOf(perDay), maxMonth: maxOf(perMonth), maxSpendMonth: maxOf(spendMonth), maxRepeat: maxOf(perName),
     months: new Set(L.map(i => i.date.slice(5, 7))).size,
-    // カタログにないグミ：いまカタログにないグミと、記録した日より後にカタログに載ったグミの種類の数
-    pioneer: new Set(L.filter(i => !inCatalog(i.name) || (addedAt.has(norm(i.name)) && i.date < addedAt.get(norm(i.name)))).map(i => i.name)).size,
+    // 記録した時点でカタログになかったグミの種類の数（あとでカタログに載っても数えたままです）
+    pioneer: new Set(L.filter(i => flagsOf(i).nc).map(i => i.name)).size,
     // カタログに載っているグミの種類（カタログ図鑑）
     zukan: [...new Set(L.map(i => i.name))].filter(n => inCatalog(n)).length,
     // 発売日から 7 日以内に記録した袋（発売日ハンター）
-    release: L.filter(i => {
-      const r = relAt.get(norm(i.name));
-      if (!r) return false;
-      const days = (parseYmd(i.date) - parseYmd(r)) / 86400000;
-      return days >= 0 && days <= 7;
-    }).length,
-    // 知っているシリーズの、カタログにない味（新しい味の発見者）
-    newFlavors: new Set(L.filter(i => {
-      const nf = newFlavorOf(i);
-      return nf && nf.flavor;
-    }).map(i => i.name)).size,
+    release: L.filter(isRel).length,
+    // 知っているシリーズの、記録した時点でカタログになかった味（新しい味の発見者）
+    newFlavors: new Set(L.filter(i => flagsOf(i).nf).map(i => i.name)).size,
     // 名前に都道府県が入ったグミの、都道府県の数（ご当地グミめぐり）
     gotouchi: new Set(L.flatMap(i => text(i).match(PREF_BASE_RE) || [])).size,
-    // カタログにないメーカーの数（知る人ぞ知るメーカー）
-    minorMakers: new Set(L.map(i => (i.maker || '').trim()).filter(m => m && !catMakers.has(norm(m)))).size,
+    // 記録した時点でカタログになかったメーカーの数（知る人ぞ知るメーカー）
+    minorMakers: new Set(L.filter(i => flagsOf(i).nm).map(i => norm(i.maker))).size,
     // UHAグミサプリ（KIDS もふくむ）で記録した種類（グミサプリ全種制覇）
     supps: suppKinds(L),
     // アプリから提案を送った回数（グミ情報屋）
@@ -6689,7 +6776,8 @@ const SUPP_TOTAL = CATALOG.filter(c => SUPP_ROWS.includes(c.n)).reduce((n, c) =>
 // 記録から、グミサプリの何の種類を記録したかを数えます。
 // 名前に「グミサプリ」が入った記録を、KIDS かどうかで分け、名前と味に入っている種類名のうち、いちばん長いものに当てはめます
 // （「鉄」と「鉄&葉酸」のように片方がもう片方に含まれるとき、長いほうだけを数えるためです）。
-function suppKinds(L){
+const suppKinds = L => suppKindSet(L).size;
+function suppKindSet(L){
   const rows = catList().filter(c => SUPP_ROWS.includes(c.n));
   const got = new Set();
   L.forEach(i => {
@@ -6700,7 +6788,7 @@ function suppKinds(L){
     const hit = (row.f || []).filter(f => t.includes(norm(f))).sort((a, b) => norm(b).length - norm(a).length)[0];
     if (hit) got.add(row.n + '|' + hit);
   });
-  return got.size;
+  return got;
 }
 // キャラクターのグミを見分ける言葉です（「キャラグミ好き」で使います。メーカーがバンダイのグミもキャラグミとして数えます）
 const CHARA_RE = /ちいかわ|ハチワレ|サンリオ|キティ|マイメロ|クロミ|シナモロール|ポムポムプリン|ポケモン|ピカチュウ|たまごっち|アンパンマン|すみっコ|ドラえもん|プリキュア|仮面ライダー|スヌーピー|ディズニー|トイ・ストーリー|マリオ|カービィ|ドンキーコング|ピクミン|にゃんこ大戦争|おぱんちゅうさぎ|スポンジ・ボブ|パペットスンスン|ケロロ|こびとづかん|ミニオン/i;
@@ -6717,10 +6805,10 @@ const hourOf = i => i.createdAt ? new Date(i.createdAt).getHours() : -1;
 // secret: true のものはシークレット称号で、1 段だけです（hint はとる前に見えるヒント）
 const ACH = [
   // グミあつめ
-  {id:'kinds', cat:'collect', icon:'🧸', name:'グミコレクター', unit:'種類', tiers:[10, 50, 100, 1000], what:n => `${n}種類のグミを記録`, v:c => c.names.size},
+  {id:'kinds2', cat:'collect', icon:'🧸', name:'グミコレクター', unit:'種類', tiers:[10, 25, 50, 100], what:n => `${n}種類のグミを記録`, v:c => c.names.size},
   {id:'bags', cat:'collect', icon:'🛍️', name:'グミ袋の山', unit:'袋', tiers:[10, 50, 200, 500], what:n => `グミを${n}袋記録`, v:c => c.L.length},
   {id:'colors', cat:'collect', icon:'🎨', name:'色あつめ', unit:'色', tiers:[3, 5, 7, COLORS.length - 1], what:n => `${n}色のグミを記録`, v:c => new Set(c.L.map(i => i.color).filter(k => k && !isRb(k))).size},
-  {id:'assort', cat:'collect', icon:'🌈', name:'アソート好き', unit:'袋', tiers:[3, 10, 30, 100], what:n => `アソート（虹色）のグミを${n}袋記録`, v:c => c.L.filter(i => isRb(i.color)).length},
+  {id:'assort', cat:'collect', icon:'🌈', name:'レインボー好き', unit:'袋', tiers:[3, 10, 30, 100], what:n => `レインボー（虹色）のグミを${n}袋記録`, v:c => c.L.filter(i => isRb(i.color)).length},
   {id:'repeat', cat:'collect', icon:'🔁', name:'リピーター', unit:'回', tiers:[3, 5, 10, 20], what:n => `同じグミを${n}回買う`, v:c => c.maxRepeat},
   {id:'makers', cat:'collect', icon:'🏭', name:'メーカーめぐり', unit:'社', tiers:[5, 10, 20, 30], what:n => `${n}社のグミを記録`, v:c => new Set(c.L.map(i => i.maker).filter(Boolean)).size},
   {id:'news', cat:'collect', icon:'🆕', name:'新商品ハンター', unit:'袋', tiers:[5, 20, 50, 100], what:n => `新商品を${n}袋記録`, v:c => c.L.filter(i => (i.tags || []).includes('新商品')).length},
@@ -6729,7 +6817,7 @@ const ACH = [
   {id:'streak', cat:'habit', icon:'🔥', name:'毎日グミ', unit:'日', tiers:[3, 5, 7, 10], what:n => `${n}日つづけて記録`, v:c => bestStreak(c.L)},
   {id:'days', cat:'habit', icon:'📅', name:'グミ記念日', unit:'日', tiers:[10, 30, 100, 365], what:n => `${n}日ぶん記録`, v:c => c.byDay.size},
   {id:'months', cat:'habit', icon:'🗓️', name:'12か月のグミ', unit:'か月', tiers:[3, 6, 9, 12], what:n => `${n}つの月（1月〜12月）で記録`, v:c => c.months},
-  {id:'monthly', cat:'habit', icon:'📦', name:'月間グミ王', unit:'袋', tiers:[5, 10, 20, 30], what:n => `1か月に${n}袋記録`, v:c => c.maxMonth},
+  {id:'monthly2', cat:'habit', icon:'📦', name:'月間グミ王', unit:'袋', tiers:[5, 10, 20, 40], what:n => `1か月に${n}袋記録`, v:c => c.maxMonth},
   {id:'bigday', cat:'habit', icon:'🛒', name:'まとめ買い', unit:'袋', tiers:[3, 5, 7, 10], what:n => `1日に${n}袋記録`, v:c => c.maxDay},
   {id:'finish', cat:'habit', icon:'✅', name:'完食マスター', unit:'袋', tiers:[10, 50, 100, 300], what:n => `${n}袋を完食`, v:c => c.L.filter(i => statusOf(i) === 'finished').length},
   // 完食した袋の割合（%）。10 袋以上記録してから数えます
@@ -6758,14 +6846,14 @@ const ACH = [
   {id:'nippon', cat:'explore', icon:'🗾', name:'ニッポンエール全国制覇', unit:'都道府県', tiers:[5, 15, 30, 47], what:n => `ニッポンエールで${n}都道府県のグミを記録`, v:c => c.prefs.size},
   {id:'supp', cat:'explore', icon:'🧬', name:'グミサプリ全種制覇', unit:'種類', tiers:[3, 10, 20, SUPP_TOTAL], what:n => `UHAグミサプリ（KIDSもふくむ）を${n}種類記録`, v:c => c.supps},
   // カタログにないグミ（記録したあとでカタログに載ったグミも含みます）の種類の数です
-  {id:'explorer', cat:'explore', icon:'🧭', name:'グミの開拓者', unit:'種類', tiers:[1, 5, 15, 30], what:n => `カタログにないグミを${n}種類記録`, v:c => c.pioneer},
+  {id:'explorer', cat:'explore', icon:'🧭', name:'グミの開拓者', unit:'種類', tiers:[1, 5, 15, 30], what:n => `記録した時点でカタログになかったグミを${n}種類記録`, v:c => c.pioneer},
   {id:'zukan', cat:'explore', icon:'📖', name:'カタログ図鑑', unit:'種類', tiers:[10, 30, 100, 200], what:n => `カタログに載っているグミを${n}種類記録`, v:c => c.zukan},
   {id:'staples', cat:'explore', icon:'🥇', name:'定番グミ制覇', unit:'種類', tiers:[3, 5, 8, 10], what:n => `定番グミ（果汁グミ・ピュレグミなど10種）を${n}種類記録`, v:c => STAPLES.filter(k => c.L.some(i => norm(i.name).includes(norm(k)))).length},
-  {id:'release', cat:'explore', icon:'🏃', name:'発売日ハンター', unit:'袋', tiers:[1, 3, 5, 10], what:n => `発売日から7日以内に新作を${n}袋記録`, v:c => c.release},
-  {id:'newflavor', cat:'explore', icon:'🧪', name:'新しい味の発見者', unit:'種類', tiers:[1, 3, 10, 30], what:n => `知っているシリーズの、カタログにない味を${n}種類記録`, v:c => c.newFlavors},
+  {id:'release2', cat:'explore', icon:'🏃', name:'発売日ハンター', unit:'袋', tiers:[5, 10, 30, 50], what:n => `発売日から7日以内に新作を${n}袋記録`, v:c => c.release},
+  {id:'newflavor', cat:'explore', icon:'🧪', name:'新しい味の発見者', unit:'種類', tiers:[1, 3, 10, 30], what:n => `知っているシリーズの、記録した時点でカタログになかった味を${n}種類記録`, v:c => c.newFlavors},
   {id:'suggest', cat:'explore', icon:'💌', name:'グミ情報屋', unit:'回', tiers:[1, 3, 10, 30], what:n => `アプリから「カタログに提案」を${n}回送信`, v:c => c.suggests},
   {id:'gotouchi', cat:'explore', icon:'🗺️', name:'ご当地グミめぐり', unit:'都道府県', tiers:[3, 10, 20, 47], what:n => `名前に都道府県が入ったグミを、${n}都道府県ぶん記録`, v:c => c.gotouchi},
-  {id:'minor', cat:'explore', icon:'🏭', name:'知る人ぞ知るメーカー', unit:'社', tiers:[1, 3, 5, 10], what:n => `カタログにないメーカーのグミを${n}社ぶん記録`, v:c => c.minorMakers},
+  {id:'minor', cat:'explore', icon:'🏭', name:'知る人ぞ知るメーカー', unit:'社', tiers:[1, 3, 5, 10], what:n => `記録した時点でカタログになかったメーカーのグミを${n}社ぶん記録`, v:c => c.minorMakers},
   // 味マニア・メーカー通（表から作ります）
   ...ACH_FLAVORS.map(([id, icon, label, re]) => ({id:'fl-' + id, cat:'flavor', icon, name:`${label}マニア`, unit:'袋', tiers:[3, 10, 30, 100],
     what:n => `${label}味のグミを${n}袋記録`, v:c => c.L.filter(i => re.test(c.text(i))).length})),
@@ -6837,6 +6925,53 @@ ACH.forEach(a => {
     a.tiers = [1];
   }
 });
+// 称号のくわしい画面に出す、条件に効いた記録です（新しい記録の順）。
+// {称号のid: [見出し, ctx から文字の配列を返す関数]}。ctx の R は、記録を新しい順に並べたものです
+const exNames = (c, f) => [...new Set(c.R.filter(f).map(i => i.name))];
+const exVals = (c, g) => [...new Set(c.R.map(i => String(g(i) || '').trim()).filter(Boolean))];
+const exMonth = k => `${+k.slice(0, 4)}年${+k.slice(5, 7)}月`;
+const ACH_EX = {
+  kinds2: ['最近記録したグミ', c => exNames(c, () => true)],
+  bags: ['最近記録したグミ', c => exNames(c, () => true)],
+  colors: ['記録した色', c => COLORS.filter(k => !isRb(k.k) && c.L.some(i => i.color === k.k)).map(k => k.n)],
+  assort: ['最近記録したグミ', c => exNames(c, i => isRb(i.color))],
+  repeat: ['よく買うグミ', c => countBy(c.L, i => i.name).filter(x => x[1] >= 2).slice(0, 5).map(([n, k]) => `${n}（${k}回）`)],
+  makers: ['記録したメーカー', c => exVals(c, i => i.maker)],
+  news: ['最近記録した新商品', c => exNames(c, i => (i.tags || []).includes('新商品'))],
+  chara: ['最近記録したグミ', c => exNames(c, i => CHARA_RE.test(c.text(i)) || /バンダイ|bandai/i.test(i.maker || ''))],
+  streak: ['いちばん長く続いたとき', c => { const r = streakRange(c.L); return r && r[0] !== r[1] ? [`${achDate(r[0])}〜${achDate(r[1])}`] : []; }],
+  months: ['記録した月', c => [...new Set(c.L.map(i => +i.date.slice(5, 7)))].sort((a, b) => a - b).map(m => m + '月')],
+  monthly2: ['いちばん多く記録した月', c => countBy(c.L, i => ym(i.date)).slice(0, 1).map(([k, n]) => `${exMonth(k)}（${n}袋）`)],
+  bigday: ['いちばん多く記録した日', c => countBy(c.L, i => i.date).slice(0, 1).map(([d, n]) => `${achDate(d)}（${n}袋）`)],
+  finish: ['最近完食したグミ', c => exNames(c, i => statusOf(i) === 'finished')],
+  stock: ['まだ食べていないグミ', c => exNames(c, i => statusOf(i) === 'unopened')],
+  weekend: ['最近土日に記録したグミ', c => exNames(c, i => [0, 6].includes(parseYmd(i.date).getDay()))],
+  wallet: ['出費がいちばん多かった月', c => {
+    const m = new Map();
+    c.L.forEach(i => m.set(ym(i.date), (m.get(ym(i.date)) || 0) + spendOf(i)));
+    const top = [...m].sort((a, b) => b[1] - a[1])[0];
+    return top && top[1] ? [`${exMonth(top[0])}（${yen(top[1])}）`] : [];
+  }],
+  conveni: ['買ったコンビニ', c => exVals(c, i => CONVENI_RE.test(i.shop || '') ? i.shop : '')],
+  shops: ['買ったお店', c => exVals(c, i => i.shop)],
+  love: ['★5をつけたグミ', c => exNames(c, i => i.rating === 5)],
+  hard: ['最近記録したグミ', c => exNames(c, i => i.hard >= 4)],
+  soft: ['最近記録したグミ', c => exNames(c, i => i.hard && i.hard <= 2)],
+  sour: ['最近記録したグミ', c => exNames(c, i => i.sour >= 4)],
+  sweet: ['最近記録したグミ', c => exNames(c, i => i.sour && i.sour <= 2)],
+  health: ['最近記録したグミ', c => exNames(c, i => HEALTH_RE.test(c.text(i) + ' ' + (i.tags || []).join(' ')))],
+  nippon: ['記録した都道府県', c => [...c.prefs]],
+  supp: ['記録した種類', c => [...suppKindSet(c.L)].map(k => (k.startsWith('UHAグミサプリKIDS|') ? 'KIDS ' : '') + k.split('|')[1])],
+  explorer: ['最近記録したグミ', c => exNames(c, i => flagsOf(i).nc)],
+  zukan: ['最近記録したグミ', c => exNames(c, i => inCatalog(i.name))],
+  staples: ['記録した定番グミ', c => STAPLES.filter(k => c.L.some(i => norm(i.name).includes(norm(k))))],
+  release2: ['最近記録したグミ', c => exNames(c, c.isRel)],
+  newflavor: ['最近記録したグミ', c => exNames(c, i => flagsOf(i).nf)],
+  gotouchi: ['記録した都道府県', c => [...new Set(c.R.flatMap(i => c.text(i).match(PREF_BASE_RE) || []))]],
+  minor: ['記録したメーカー', c => exVals(c, i => flagsOf(i).nm ? i.maker : '')],
+};
+ACH_FLAVORS.forEach(([id, , , re]) => { ACH_EX['fl-' + id] = ['最近記録したグミ', c => exNames(c, i => re.test(c.text(i)))]; });
+ACH_MAKERS.forEach(([id, , re]) => { ACH_EX['mk-' + id] = ['最近記録したグミ', c => exNames(c, i => re.test(i.maker || ''))]; });
 
 // 数を単位つきの文字にします（お金は「1,000円」の形）。
 const achFmt = (a, n) => a.unit === '円' ? yen(n) : `${n}${a.unit || ''}`;
@@ -6909,8 +7044,10 @@ function achAtMerge(dst, src){
 // 記録の日付を古い順にたどり、その日までの記録で各段階に届いた最初の日を獲得した日とします。
 // 記録が多いと時間がかかるので、少しずつ進めて画面が止まらないようにします。
 let achBackfilling = false;
-function achBackfill(){
-  if (achBackfilling || achAtGet() || isDemo()) return;
+// ids を渡すと、その称号だけを求め直して上書きします（条件を変えた称号で使います）。
+function achBackfill(ids){
+  if (achBackfilling || isDemo() || (!ids && achAtGet())) return;
+  const list = ids ? ACH.filter(a => ids.includes(a.id)) : ACH;
   achBackfilling = true;
   const sorted = [...realItems()].sort((x, y) => x.date < y.date ? -1 : x.date > y.date ? 1 : 0);
   const days = [...new Set(sorted.map(i => i.date))], map = {};
@@ -6921,7 +7058,7 @@ function achBackfill(){
       const d = days[di++];
       while (n < sorted.length && sorted[n].date <= d) n++;
       const c = achCtx(sorted.slice(0, n));
-      for (const a of ACH){
+      for (const a of list){
         const got = map[a.id] || (map[a.id] = []);
         if (got.length >= a.tiers.length) continue;
         const raw = a.v(c), cur = typeof raw === 'boolean' ? +raw : raw;
@@ -6930,7 +7067,8 @@ function achBackfill(){
     }
     if (di < days.length) return setTimeout(step, 0);
     const at = achAtGet() || {};
-    achAtMerge(at, map);
+    if (ids) ids.forEach(id => { at[id] = map[id] || []; });
+    else achAtMerge(at, map);
     lsSet(LS_ACH_AT, at);
     achBackfilling = false;
     saveSettingsDoc();
@@ -7034,12 +7172,20 @@ function openAch(id){
   const s = achStatus().find(x => x.a.id === id);
   if (!s) return;
   const a = s.a, hide = a.secret && !s.got;
+  // 条件に効いた記録（最近のグミ・お店・メーカーなど）。多いときは 8 個まで出して、残りは数だけにします
+  let ex = [];
+  if (!a.secret && ACH_EX[a.id] && !isDemo()){
+    const c = achCtx();
+    c.R = [...c.L].sort(byDateDesc);
+    try { ex = ACH_EX[a.id][1](c); } catch(e){ ex = []; }
+  }
+  const exHTML = ex.length ? `<div class="ach-ex"><p class="ach-ex-h">${esc(ACH_EX[a.id][0])}</p><div class="ach-ex-list">${ex.slice(0, 8).map(t => `<span>${esc(t)}</span>`).join('')}${ex.length > 8 ? `<span class="more">ほか${ex.length - 8}件</span>` : ''}</div></div>` : '';
   $('#ach-title').textContent = hide ? '？？？' : a.name;
   $('#ach-body').innerHTML = `
     <div class="ach-hero">${medalSVG(achTier(s), hide ? '？' : a.icon, 96)}</div>
     ${a.secret
       ? `<p class="ach-desc">${hide ? `ヒント：${esc(a.hint)}` : esc(a.what())}</p>`
-      : `<p class="ach-desc">いま：<b class="num">${achFmt(a, s.cur)}</b></p>
+      : `<p class="ach-desc">いま：<b class="num">${achFmt(a, s.cur)}</b></p>${exHTML}
     <ol class="ach-steps">${a.tiers.map((t, i) => `<li class="${i < s.got ? 'ok' : ''}">${medalSVG(i < s.got ? TIERS[i].k : null, '', 26)}<span><b>${TIERS[i].n}</b>${esc(a.what(t))}</span>${i < s.got ? '<em>獲得</em>' : ''}</li>`).join('')}</ol>`}`;
   const sh = $('#ach-share');
   sh.hidden = !s.got;
@@ -7324,10 +7470,28 @@ let achShown = null;
 
 // 記録を消さなくても数が減る称号です。一度獲得したら、記録と合わなくても取り消しません
 // （食べると減る：積みグミ・積みすぎ注意・完食率／写真の読みこみや端末で変わる：グミカメラマン・グミ情報屋／
-//   カタログが追いつくと減る：新しい味の発見者・知る人ぞ知るメーカー・グミの開拓者）
+//   新しい味の発見者・知る人ぞ知るメーカー・グミの開拓者：記録した時点で判断するので普段は減りませんが、印のない古い記録や、
+//   記録を直したときに念のため）
 const ACH_KEEP = new Set(['stock', 's-tsumi', 'finrate', 'photos', 'suggest', 'newflavor', 'minor', 'explorer']);
 // 称号をとったときのお祝いを順番に出すための待ち行列です。
 let achQueue = null, achT = 0;
+// 条件（段階の数）を変えた称号です。{新しいid: 古いid}
+// 古い段階と獲得日は使わず、いまの記録で届く段階をそのまま入れ、獲得日は記録をさかのぼって求め直します。
+// 条件が変わっただけなので、お祝いや「取り消しました」のお知らせは出しません（古いidの保存は、ほかの端末との同期のため残します）
+const ACH_MOVED = {kinds2:'kinds', release2:'release', monthly2:'monthly'};
+function achMigrate(st, saved){
+  const ids = Object.keys(ACH_MOVED).filter(id => !(id in saved));
+  if (!ids.length) return;
+  ids.forEach(id => { saved[id] = st.find(s => s.a.id === id).reached; });
+  lsSet(LS_ACH, saved);
+  const at = achAtGet();
+  if (at){
+    ids.forEach(id => { delete at[id]; });
+    lsSet(LS_ACH_AT, at);
+    achBackfill(ids);
+  }
+  saveSettingsDoc();
+}
 // 記録が変わるたびに、新しくとった称号がないかを調べます。
 // はじめてこの機能を使うときは、これまでの記録でとれた称号をまとめて 1 回だけお知らせします。
 function checkAch(){
@@ -7341,6 +7505,7 @@ function checkAch(){
     if (n) queueAchWin({intro:n});
     return;
   }
+  achMigrate(st, saved);
   // 記録を消したり直したりして、いまの記録では届かなくなった段階は取り消します（獲得した日も消します）。
   // 間違えて記録したときに獲得した称号が、記録を消したあとも残らないようにするためです
   const lost = st.filter(s => !ACH_KEEP.has(s.a.id) && (+saved[s.a.id] || 0) > s.reached);
@@ -8779,6 +8944,12 @@ function wireForm(){
       tags: F.tags, note: $('#f-note').value.trim(), createdAt: base ? base.createdAt : Date.now(),
       ...(F.jan ? {jan:F.jan} : {}),   // バーコードの番号（次からこの番号でこのグミを呼び出せます）
     };
+    // 記録した時点でカタログに載っていなかったかどうかの印です（称号で使います）。
+    // 直すときは、前から付いていた印（印のない古い記録は、カタログの追加日から求めた印）を残し、消すことはしません
+    {
+      const now = catFlags(it), was = base ? flagsOf(base) : {};
+      for (const k of ['nc', 'nm', 'nf']) it[k] = !!(was[k] || now[k]);
+    }
     const wasDemo = isDemo(), photo = F.photo, photoDel = F.photoDel;
     // クマがびんに落ちるところが見えるように、先にシートを閉じます
     closeSheet('#sh-form');
@@ -10481,7 +10652,9 @@ function renderSettings(){
           noSpend: raw.noSpend === true,
           tags:Array.isArray(raw.tags) ? raw.tags.map(String).slice(0,10) : [],
           note:String(raw.note||'').slice(0,1000),
-          createdAt:+raw.createdAt || Date.now()};
+          createdAt:+raw.createdAt || Date.now(),
+          ...(typeof raw.jan === 'string' && /^\d{8,14}$/.test(raw.jan) ? {jan:raw.jan} : {}),
+          ...Object.fromEntries(['nc', 'nm', 'nf'].filter(k => typeof raw[k] === 'boolean').map(k => [k, raw[k]]))};
         // すでにある記録（同じID）は読み込みません
         if (have.has(it.id)) continue;
         await putItem(it);
