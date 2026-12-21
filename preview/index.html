@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="8e81629b32"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="adcf3bc030"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -2716,6 +2716,9 @@ a.set-item{text-decoration:none}
 .tab[aria-current="page"] svg{background:var(--accent-soft)}
 /* ===== グミカタログを見る画面 ===== */
 /* ログの年月の右にある入口ボタン */
+/* 年月と袋数は折り返さず、入りきらないときは入口のボタンだけ次の行（右寄せ）に回します */
+.month-h:has(.cat-open){flex-wrap:wrap;row-gap:6px}
+.month-h:has(.cat-open) h2,.month-h:has(.cat-open) .num{white-space:nowrap}
 .month-h .cat-open{margin-left:auto;align-self:center}
 .month-h.cat-only{justify-content:flex-end;margin-bottom:6px}
 .cat-open {
@@ -3176,7 +3179,7 @@ a.set-item{text-decoration:none}
       <div class="sm-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M7 8v8M10 8v8M13.5 8v8M17 8v8"/></svg></div>
       <p class="sm-t">このバーコードのグミは、<br>まだ登録されていません</p>
       <p class="sm-code num" id="scan-miss-code"></p>
-      <p class="hint">名前を入れて記録すると、番号も一緒に保存され、次からこのバーコードで呼び出せます。記録したあと、番号つきでカタログに提案することもできます。</p>
+      <p class="hint">名前を入れて記録すると、番号も一緒に保存され、次からこのバーコードで呼び出せます。記録したあと、番号つきでみんなのカタログに提案することもできます。</p>
       <div class="sheet-actions sg-actions"><button class="btn ghost" type="button" id="scan-again">もう一度読む</button><button class="btn primary" type="button" id="scan-use">名前を入れて記録する</button></div>
     </div>
     <div class="scan-alt">
@@ -3221,9 +3224,9 @@ a.set-item{text-decoration:none}
 
 <div class="sheet" id="sh-suggest" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="sg-title">
-    <div class="sheet-h"><h2 id="sg-title">カタログに提案してみませんか？</h2></div>
+    <div class="sheet-h"><h2 id="sg-title">みんなのカタログに提案してみませんか？</h2></div>
     <p class="sg-text" id="sg-text"></p>
-    <p class="hint" style="margin:0">提案いただいた商品は、確認後にカタログへ追加します。追加後は、名前の候補に表示されます。</p>
+    <p class="hint" style="margin:0">提案いただいた商品は、確認後にみんなのカタログへ追加します。追加後は、名前の候補に表示されます。</p>
     <div class="sheet-actions sg-actions"><button class="btn ghost" type="button" data-close>あとで</button><a class="btn primary" id="sg-go" href="#" target="_blank" rel="noopener" data-suggest="{}">提案する</a></div>
   </div>
 </div>
@@ -3282,13 +3285,13 @@ a.set-item{text-decoration:none}
   </div>
 </div>
 
-<!-- ===== グミカタログを見る画面（ログの年月の右の「カタログ」から開きます） ===== -->
+<!-- ===== グミカタログを見る画面（ログの年月の右の「みんなのカタログ」から開きます） ===== -->
 <div class="sheet" id="sh-cat" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="cat-title">
-    <div class="sheet-h"><h2 id="cat-title">グミカタログ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
+    <div class="sheet-h"><h2 id="cat-title">みんなのカタログ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
     <!-- 検索欄と絞り込み。一覧をスクロールしても、ここは上に残ります -->
     <div class="cat-tools">
-      <label class="cat-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input class="search" id="cat-q" type="search" placeholder="商品名・メーカー・味でさがす" aria-label="カタログを検索" autocomplete="off" enterkeyhint="search"></label>
+      <label class="cat-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input class="search" id="cat-q" type="search" placeholder="商品名・メーカー・味でさがす" aria-label="みんなのカタログを検索" autocomplete="off" enterkeyhint="search"></label>
       <div class="chips cat-chips" id="cat-chips"></div>
       <div class="cat-colors" id="cat-colors" role="group" aria-label="味の色でしぼる"></div>
     </div>
@@ -3299,7 +3302,7 @@ a.set-item{text-decoration:none}
 <!-- ===== カタログの商品の詳しい画面（カタログの一覧で商品をタップすると開きます） ===== -->
 <div class="sheet" id="sh-catitem" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="ci-title">
-    <div class="sheet-h"><h2 id="ci-title">カタログ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
+    <div class="sheet-h"><h2 id="ci-title">みんなのカタログ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
     <div class="sheet-body" id="ci-body"></div>
   </div>
 </div>
@@ -3307,8 +3310,8 @@ a.set-item{text-decoration:none}
 <!-- ===== カタログと名前をまとめてそろえるシート（カタログ更新後に出ます） ===== -->
 <div class="sheet" id="sh-matchall" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="ma-title">
-    <div class="sheet-h"><h2 id="ma-title">カタログと名前をそろえますか？</h2></div>
-    <p class="hint" style="margin:0">カタログに近いグミが入った記録があります。チェックした記録の名前をカタログに合わせます。</p>
+    <div class="sheet-h"><h2 id="ma-title">みんなのカタログと名前をそろえますか？</h2></div>
+    <p class="hint" style="margin:0">みんなのカタログに近いグミが入った記録があります。チェックした記録の名前を、みんなのカタログの名前に合わせます。</p>
     <div class="sheet-body ma-list" id="ma-list"></div>
     <div class="sheet-actions"><button class="btn ghost" type="button" data-close>あとで</button><button class="btn primary" type="button" id="ma-go">合わせる</button></div>
   </div>
@@ -3317,7 +3320,7 @@ a.set-item{text-decoration:none}
 <!-- ===== カタログにないグミの一覧シート（設定から開きます） ===== -->
 <div class="sheet" id="sh-notcat" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="nc-title">
-    <div class="sheet-h"><h2 id="nc-title">カタログにないグミ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
+    <div class="sheet-h"><h2 id="nc-title">みんなのカタログにないグミ</h2><button class="btn sm ghost" data-close>閉じる</button></div>
     <div class="sheet-body" id="nc-list"></div>
   </div>
 </div>
@@ -3346,7 +3349,7 @@ a.set-item{text-decoration:none}
 <!-- ===== カタログ提案フォーム（提案の内容を確かめて送信するシート） ===== -->
 <div class="sheet" id="sh-sform" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="sf-title">
-    <div class="sheet-h"><h2 id="sf-title">カタログに提案する</h2></div>
+    <div class="sheet-h"><h2 id="sf-title">みんなのカタログに提案する</h2></div>
     <p class="hint" style="margin:0 0 10px">内容を確認してから送信してください。</p>
     <div class="form" id="sf-form">
       <div class="f"><label for="sf-name">商品名</label><input class="in" id="sf-name" autocomplete="off" placeholder="例：忍者めし鋼 金剛石 ゴールデンパイン"><span class="err" id="sf-err" hidden>商品名を入力してください</span></div>
@@ -3502,8 +3505,9 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:233, k:'f', at:'2026-12-22 01:56', t:'「グミカタログ」の名前を「みんなのカタログ」に変えました。自分の記録だけでなく、ぐみろぐに登録されているすべてのグミをさがせます。入口には虫眼鏡のマークを付けました。'},
   {v:232, k:'f', at:'2026-12-22 01:48', t:'記録画面の「バーコード」ボタンを大きく、見つけやすくしました。'},
-  {v:231, k:'f', at:'2026-12-22 01:48', t:'グミカタログを見られるようにしました。ログの年月の右にある「カタログ検索」から開き、商品名・メーカー・味・値段・味の色などでさがせます。商品を選ぶと、味ごとにそのまま記録できます。'},
+  {v:231, k:'f', at:'2026-12-22 01:48', t:'グミカタログを見られるようにしました。ログの年月の右にある「カタログ」から開き、商品名・メーカー・味・値段・味の色などでさがせます。商品を選ぶと、味ごとにそのまま記録できます。'},
   {v:230, k:'f', at:'2026-12-22 01:48', t:'海外のグミ（輸入品）かどうかを、カタログの情報をもとに判定するようにしました。'},
   {v:229, k:'f', at:'2026-12-22 01:48', t:'色に「もも」を追加しました。桃・ピーチ・さくら味のグミは、自動でもも色になります。'},
   {v:228, k:'f', at:'2026-12-22 01:48', t:'称号のくわしい画面に、条件に当てはまった記録（最近記録したグミ・お店・メーカーなど）を表示するようにしました。'},
@@ -5479,7 +5483,7 @@ function renderStats(){
 ${season ? perPanel : ''}
     <div class="panel"><div class="sum-h"><h3>${+sk.slice(5)}月のまとめ</h3>
         <div class="seg upd-seg sum-seg" role="tablist" aria-label="まとめる月">${[['this','今月'],['last','先月']].map(([k, n]) => `<button type="button" role="tab" data-sum="${k}" aria-checked="${(S.ui.sumMonth === 'last' ? 'last' : 'this') === k}">${n}</button>`).join('')}</div></div>
-      <dl class="facts"><dt>袋数</dt><dd>${sms.count}袋（${new Set(sms.list.map(i => i.name)).size}種類）・${yen(sms.spend)}</dd><dt>カタログに提案</dt><dd>${suggestLog().filter(d => ym(d) === sk).length}件</dd><dt>推しメーカー</dt><dd>${esc(sms.topMaker || '—')}</dd><dt>ベストグミ</dt><dd>${bestCell(all, sk)}</dd></dl>
+      <dl class="facts"><dt>袋数</dt><dd>${sms.count}袋（${new Set(sms.list.map(i => i.name)).size}種類）・${yen(sms.spend)}</dd><dt>みんなのカタログに提案</dt><dd>${suggestLog().filter(d => ym(d) === sk).length}件</dd><dt>推しメーカー</dt><dd>${esc(sms.topMaker || '—')}</dd><dt>ベストグミ</dt><dd>${bestCell(all, sk)}</dd></dl>
       <div class="btn-row"><button class="btn primary month-img" type="button" id="month-img">${IMG_ICON}${+sk.slice(5)}月のまとめを画像で共有</button></div></div>
 ${season ? '' : perPanel}
     <div class="panel chart"><h3>月ごとの袋数<span class="s">横にスクロールで前の月へ</span></h3>${monthBars('bags', all, l => l.length, n => n)}</div>
@@ -5612,9 +5616,9 @@ function renderDetail(){
     <div class="panel chart"><h3>1袋の平均の値段<span class="s">月ごと</span></h3>${monthBars('dtprice', all, avgPrice, n => n)}</div>
     <div class="panel"><h3>新商品を買った早さ</h3>
       ${hunt.length ? `<dl class="facts"><dt>平均</dt><dd>発売から${huntAvg}日</dd><dt>いちばん早い</dt><dd>${esc(hunt[0].i.name)}（${hunt[0].d <= 0 ? '発売日' + (hunt[0].d < 0 ? 'より前' : '') : `発売から${hunt[0].d}日`}）</dd><dt>数えたグミ</dt><dd>${hunt.length}種類</dd></dl>
-      <p class="hint" style="margin:0">カタログの発売日から、初めて買った日までの日数です。</p>` : '<p class="hint" style="margin:0">発売日が分かる新商品を買うと表示されます</p>'}</div>
-    <div class="panel"><h3>カタログ制覇率<span class="s">ぜんぶの記録</span></h3>
-      ${comp.length ? `<div class="bars">${comp.slice(0, 8).map(([m, e, t]) => `<button type="button" class="bar bar-btn dt-comp" data-drill="maker" data-v="${esc(m)}"><span class="n">${esc(m)}</span><span class="tr"><span class="fl" style="width:${e / t * 100}%;display:block"></span></span><span class="c num">${e}/${t}</span></button>`).join('')}</div>` : '<p class="hint" style="margin:0">カタログにあるグミを記録すると表示されます</p>'}</div>
+      <p class="hint" style="margin:0">みんなのカタログの発売日から、初めて買った日までの日数です。</p>` : '<p class="hint" style="margin:0">発売日が分かる新商品を買うと表示されます</p>'}</div>
+    <div class="panel"><h3>みんなのカタログ 制覇率<span class="s">ぜんぶの記録</span></h3>
+      ${comp.length ? `<div class="bars">${comp.slice(0, 8).map(([m, e, t]) => `<button type="button" class="bar bar-btn dt-comp" data-drill="maker" data-v="${esc(m)}"><span class="n">${esc(m)}</span><span class="tr"><span class="fl" style="width:${e / t * 100}%;display:block"></span></span><span class="c num">${e}/${t}</span></button>`).join('')}</div>` : '<p class="hint" style="margin:0">みんなのカタログにあるグミを記録すると表示されます</p>'}</div>
     <div class="panel"><h3>手持ちの状況<span class="s">いま</span></h3>
       ${unopened.length ? `<dl class="facts"><dt>まだ食べていない</dt><dd>${unopened.length}袋</dd><dt>いちばん古い</dt><dd>${esc(old.name)}（${dayDiff(todayStr(), old.date)}日前に購入）</dd></dl>` : '<p class="hint" style="margin:0">まだ食べていない袋はありません</p>'}</div>`;
   box.querySelectorAll('[data-mchart]').forEach(el => el.scrollLeft = el.scrollWidth);
@@ -6157,7 +6161,7 @@ function renderShelf(){
       ${mine.length ? `<button type="button" class="photo-cta shelf-img" id="shelf-img" aria-label="ぐみ棚を画像にして保存・共有">${SHARE_ICON}画像で保存・共有</button>` : ''}
       <div><b class="num">${got.size}</b> <span>種類</span></div>
       <div><b class="num">${makers}</b> <span>メーカー</span></div>
-      ${cat.length ? `<div><span>カタログ ${inCat} / ${cat.length}</span></div>` : ''}
+      ${cat.length ? `<div><span>みんなのカタログ ${inCat} / ${cat.length}</span></div>` : ''}
       ${topRep && topRep.count > 1 ? `<div><span>いちばんリピ：<strong>${esc(topRep.name)}</strong> ×${topRep.count}</span></div>` : ''}
     </div>
     
@@ -6998,14 +7002,14 @@ const ACH = [
   {id:'nippon', cat:'explore', icon:'🗾', name:'ニッポンエール全国制覇', unit:'都道府県', tiers:[5, 15, 30, 47], what:n => `ニッポンエールで${n}都道府県のグミを記録`, v:c => c.prefs.size},
   {id:'supp', cat:'explore', icon:'🧬', name:'グミサプリ全種制覇', unit:'種類', tiers:[3, 10, 20, SUPP_TOTAL], what:n => `UHAグミサプリ（KIDSもふくむ）を${n}種類記録`, v:c => c.supps},
   // カタログにないグミ（記録したあとでカタログに載ったグミも含みます）の種類の数です
-  {id:'explorer', cat:'explore', icon:'🧭', name:'グミの開拓者', unit:'種類', tiers:[1, 5, 15, 30], what:n => `記録した時点でカタログになかったグミを${n}種類記録`, v:c => c.pioneer},
-  {id:'zukan', cat:'explore', icon:'📖', name:'カタログ図鑑', unit:'種類', tiers:[10, 30, 100, 200], what:n => `カタログに載っているグミを${n}種類記録`, v:c => c.zukan},
+  {id:'explorer', cat:'explore', icon:'🧭', name:'グミの開拓者', unit:'種類', tiers:[1, 5, 15, 30], what:n => `記録した時点でみんなのカタログになかったグミを${n}種類記録`, v:c => c.pioneer},
+  {id:'zukan', cat:'explore', icon:'📖', name:'カタログ図鑑', unit:'種類', tiers:[10, 30, 100, 200], what:n => `みんなのカタログに載っているグミを${n}種類記録`, v:c => c.zukan},
   {id:'staples', cat:'explore', icon:'🥇', name:'定番グミ制覇', unit:'種類', tiers:[3, 5, 8, 10], what:n => `定番グミ（果汁グミ・ピュレグミなど10種）を${n}種類記録`, v:c => STAPLES.filter(k => c.L.some(i => norm(i.name).includes(norm(k)))).length},
   {id:'release2', cat:'explore', icon:'🏃', name:'発売日ハンター', unit:'袋', tiers:[5, 10, 30, 50], what:n => `発売日から7日以内に新作を${n}袋記録`, v:c => c.release},
-  {id:'newflavor', cat:'explore', icon:'🧪', name:'新しい味の発見者', unit:'種類', tiers:[1, 3, 10, 30], what:n => `知っているシリーズの、記録した時点でカタログになかった味を${n}種類記録`, v:c => c.newFlavors},
-  {id:'suggest', cat:'explore', icon:'💌', name:'グミ情報屋', unit:'回', tiers:[1, 3, 10, 30], what:n => `アプリから「カタログに提案」を${n}回送信`, v:c => c.suggests},
+  {id:'newflavor', cat:'explore', icon:'🧪', name:'新しい味の発見者', unit:'種類', tiers:[1, 3, 10, 30], what:n => `知っているシリーズの、記録した時点でみんなのカタログになかった味を${n}種類記録`, v:c => c.newFlavors},
+  {id:'suggest', cat:'explore', icon:'💌', name:'グミ情報屋', unit:'回', tiers:[1, 3, 10, 30], what:n => `アプリから「みんなのカタログに提案」を${n}回送信`, v:c => c.suggests},
   {id:'gotouchi', cat:'explore', icon:'🗺️', name:'ご当地グミめぐり', unit:'都道府県', tiers:[3, 10, 20, 47], what:n => `名前に都道府県が入ったグミを、${n}都道府県ぶん記録`, v:c => c.gotouchi},
-  {id:'minor', cat:'explore', icon:'🏭', name:'知る人ぞ知るメーカー', unit:'社', tiers:[1, 3, 5, 10], what:n => `記録した時点でカタログになかったメーカーのグミを${n}社ぶん記録`, v:c => c.minorMakers},
+  {id:'minor', cat:'explore', icon:'🏭', name:'知る人ぞ知るメーカー', unit:'社', tiers:[1, 3, 5, 10], what:n => `記録した時点でみんなのカタログになかったメーカーのグミを${n}社ぶん記録`, v:c => c.minorMakers},
   // 味マニア・メーカー通（表から作ります）
   ...ACH_FLAVORS.map(([id, icon, label, re]) => ({id:'fl-' + id, cat:'flavor', icon, name:`${label}マニア`, unit:'袋', tiers:[3, 10, 30, 100],
     what:n => `${label}味のグミを${n}袋記録`, v:c => c.L.filter(i => re.test(c.text(i))).length})),
@@ -8238,7 +8242,7 @@ function renderStockToggle(){
 const MONTH_ITEMS = [
   ['gumi', '集めたグミ', '袋数・種類・金額'], ['news', '新商品', '新商品の数（0個の月は表示しません）'],
   ['maker', '推しメーカー', ''], ['best', '月間ベスト', ''], ['days', '記録した日', 'その月に記録した日数'],
-  ['suggest', 'カタログに提案', '提案した数（0件の月は表示しません）'], ['ach', '獲得した称号', 'その月に獲得した称号'], ['tags', 'ハッシュタグ', '#ぐみろぐ #グミ'],
+  ['suggest', 'みんなのカタログに提案', '提案した数（0件の月は表示しません）'], ['ach', '獲得した称号', 'その月に獲得した称号'], ['tags', 'ハッシュタグ', '#ぐみろぐ #グミ'],
 ];
 // 設定画面の「まとめの文章」のスイッチを描きます
 function renderMonthItems(){
@@ -8807,7 +8811,7 @@ function limShop(lim){
 // 候補をどこから入力したかを説明する文章を返します
 function noteFor(c){
   if (c.src === 'mine') return `前回（${mdLabel(c.last)}${c.shop ? '・' + esc(c.shop) : ''}）の記録から、お店・日付・ひとこと以外を入力しました。`;
-  if (c.src === 'cat') return `カタログから入力しました。${c.price ? '値段はメーカーの希望小売価格（税込）です。' : 'メーカーが公開していないため、値段は空欄です。'}${c.rel && isRecent(c.rel, $('#f-date').value) ? '発売から間もないため「新商品」タグを付けました。' : ''}`;
+  if (c.src === 'cat') return `みんなのカタログから入力しました。${c.price ? '値段はメーカーの希望小売価格（税込）です。' : 'メーカーが公開していないため、値段は空欄です。'}${c.rel && isRecent(c.rel, $('#f-date').value) ? '発売から間もないため「新商品」タグを付けました。' : ''}`;
   return c.note || '';
 }
 
@@ -8926,7 +8930,7 @@ function wireAutocomplete(){
     if (v && AC.applied !== v){
       AC.applied = v;
       if (!predictLocal(v)){
-        setHint(S.cap.sample ? 'カタログにない商品です。<button type="button" class="btn sm ghost" id="ac-ai">AIでメーカーと値段を予測</button>' : 'カタログにない商品です。メーカーなどを入力してください。');
+        setHint(S.cap.sample ? 'みんなのカタログにない商品です。<button type="button" class="btn sm ghost" id="ac-ai">AIでメーカーと値段を予測</button>' : 'みんなのカタログにない商品です。メーカーなどを入力してください。');
       }
     }
   }, 120));
@@ -9182,7 +9186,7 @@ function janApply(code){
   const r = janLookup(code);
   if (!r){
     closeAC();
-    setHint('<span class="miss-note"><b>まだ登録されていないグミです。</b>名前を入れて記録すると、番号も一緒に保存され、次からこのバーコードで呼び出せます。記録したあと、カタログに提案することもできます。</span>');
+    setHint('<span class="miss-note"><b>まだ登録されていないグミです。</b>名前を入れて記録すると、番号も一緒に保存され、次からこのバーコードで呼び出せます。記録したあと、みんなのカタログに提案することもできます。</span>');
     // 名前の欄に入りますが、候補の一覧はすぐには開きません（打ち始めると出ます）
     AC.quiet = true;
     $('#f-name').focus();
@@ -9191,7 +9195,7 @@ function janApply(code){
   if (r.list.length === 1){
     const c = r.list[0];
     // 説明：カタログの商品なら「バーコードから、カタログの商品を…」、前に記録したグミならその記録から入れたことを伝えます
-    const note = c.src === 'cat' ? noteFor(c).replace('カタログから入力しました。', 'バーコードから、カタログの商品を入力しました。') : noteFor(c);
+    const note = c.src === 'cat' ? noteFor(c).replace('みんなのカタログから入力しました。', 'バーコードから、みんなのカタログの商品を入力しました。') : noteFor(c);
     applyCand(c, (r.src === 'mine' ? '前にこのバーコードで記録したグミです。' : c.src === 'mine' ? 'バーコードから見つけました。' : '') + note);
     return;
   }
@@ -9478,7 +9482,7 @@ function newFlavorOf(it){
 // 「カタログにない味です」という案内と提案リンクの HTML を返します
 function newFlavorHTML(it, nf){
   const d = {name:nf.c.n + (nf.flavor ? ' ' + nf.flavor : ''), maker:nf.c.m, flavor:nf.flavor, price:it.price ?? ''};
-  return `<p class="suggest hint">${nf.flavor ? `「${esc(nf.c.n)}」の${esc(nf.flavor)}はカタログにない味です。` : `「${esc(nf.c.n)}」のどの味かが入っていません。カタログにない味なら、`}<a ${sgAttrs(d)}>カタログに提案する</a>と、名前の候補に追加される場合があります。${nf.flavor ? '' : '（味は「直す」から入力できます）'}</p>`;
+  return `<p class="suggest hint">${nf.flavor ? `「${esc(nf.c.n)}」の${esc(nf.flavor)}はみんなのカタログにない味です。` : `「${esc(nf.c.n)}」のどの味かが入っていません。みんなのカタログにない味なら、`}<a ${sgAttrs(d)}>みんなのカタログに提案する</a>と、名前の候補に追加される場合があります。${nf.flavor ? '' : '（味は「直す」から入力できます）'}</p>`;
 }
 
 /* ========== 記録の名前をカタログに合わせる ==========
@@ -9585,7 +9589,7 @@ const strongMatch = it => matchesFor(it).some(m => m.score >= 0.8);
 function matchHTML(it){
   const ms = matchesFor(it);
   if (!ms.length) return '';
-  return `<div class="cat-match" data-match-old="${esc(it.name)}"><p>カタログに近いグミがあります。名前を合わせますか？</p>
+  return `<div class="cat-match" data-match-old="${esc(it.name)}"><p>みんなのカタログに近いグミがあります。名前を合わせますか？</p>
     <div class="btn-row">${ms.map(m => `<button type="button" class="btn sm" data-match-n="${esc(m.c.n)}" data-match-m="${esc(m.c.m)}" data-match-f="${esc(m.f)}">${esc(m.name)}<span class="cm-m">（${esc(m.c.m)}）</span></button>`).join('')}
     <button type="button" class="btn sm ghost" data-match-skip>ちがう</button></div></div>`;
 }
@@ -9659,7 +9663,7 @@ async function onMatchClick(e, after){
   if (!b) return true;
   if (b.hasAttribute('data-match-skip')){
     skipMatch(old);
-    toast('カタログに近いグミが新しく入るまで、候補を出さないようにしました');
+    toast('みんなのカタログに近いグミが新しく入るまで、候補を出さないようにしました');
     after(null);
     return true;
   }
@@ -9691,15 +9695,15 @@ function suggestOffer(it){
   const nf = newFlavorOf(it);
   if (nf){
     const d = {name:nf.c.n + (nf.flavor ? ' ' + nf.flavor : ''), maker:nf.c.m, flavor:nf.flavor, price:it.price ?? '', jan:it.jan || ''};
-    return {text: nf.flavor ? `「${nf.c.n}」の${nf.flavor}は、カタログに登録されていません。` : `「${nf.c.n}」の味が、カタログに登録されていません。`, d};
+    return {text: nf.flavor ? `「${nf.c.n}」の${nf.flavor}は、みんなのカタログに登録されていません。` : `「${nf.c.n}」の味が、みんなのカタログに登録されていません。`, d};
   }
   if (inCatalog(it.name) || strongMatch(it)){
     // カタログにあるグミでも、読み取った番号がカタログになければ、番号を知らせるおさそいを出します（同じ番号は1回だけ）
     if (janUnknown(it) && !lsGet(LS_JANASK, []).includes(it.jan))
-      return {text:`「${it.name}」のバーコードの番号（${it.jan}）は、まだカタログに登録されていません。番号を知らせると、次からみんながバーコードで呼び出せるようになります。`, d:sgData(it), jan:it.jan};
+      return {text:`「${it.name}」のバーコードの番号（${it.jan}）は、まだみんなのカタログに登録されていません。番号を知らせると、次からみんながバーコードで呼び出せるようになります。`, d:sgData(it), jan:it.jan};
     return null;
   }
-  return {text:`「${it.name}」は、カタログに登録されていません。`, d:sgData(it)};
+  return {text:`「${it.name}」は、みんなのカタログに登録されていません。`, d:sgData(it)};
 }
 // 番号を知らせるおさそいを出した番号の一覧です（同じ番号では2回出しません）
 const LS_JANASK = 'gumilog-pv.janAsk.v1';
@@ -9845,8 +9849,8 @@ function openDetail(id){
     <div class="note" id="dt-note-top" ${it.note ? '' : 'hidden'}>${esc(it.note || '')}</div>
     ${needsMatch(it) ? matchHTML(it) : ''}
     ${newFlavorOf(it) && !(needsMatch(it) && strongMatch(it)) ? newFlavorHTML(it, newFlavorOf(it)) : ''}
-    ${inCatalog(it.name) && janUnknown(it) ? `<p class="suggest hint">この記録のバーコードの番号（${esc(it.jan)}）は、まだカタログにありません。<a ${sgAttrs(sgData(it))}>番号を知らせる</a>と、次からみんながバーコードで呼び出せるようになります。</p>` : ''}
-    ${!it.demo && !inCatalog(it.name) && !newFlavorOf(it) && !(needsMatch(it) && strongMatch(it)) ? `<p class="suggest hint">カタログにないグミです。<a ${sgAttrs(sgData(it))}>カタログに提案する</a>と、名前の候補に追加される場合があります。</p>` : ''}
+    ${inCatalog(it.name) && janUnknown(it) ? `<p class="suggest hint">この記録のバーコードの番号（${esc(it.jan)}）は、まだみんなのカタログにありません。<a ${sgAttrs(sgData(it))}>番号を知らせる</a>と、次からみんながバーコードで呼び出せるようになります。</p>` : ''}
+    ${!it.demo && !inCatalog(it.name) && !newFlavorOf(it) && !(needsMatch(it) && strongMatch(it)) ? `<p class="suggest hint">みんなのカタログにないグミです。<a ${sgAttrs(sgData(it))}>みんなのカタログに提案する</a>と、名前の候補に追加される場合があります。</p>` : ''}
     <div class="dt-status"><span class="lbl">食べた？</span><div class="seg" id="dt-status" role="radiogroup" aria-label="食べたかどうか">${STATUS.map(x => `<button type="button" role="radio" data-status="${x.k}" aria-checked="${statusOf(it) === x.k}" ${it.demo ? 'disabled' : ''}>${x.n}</button>`).join('')}</div>
       ${it.demo ? '' : `<div class="dt-rate" id="dt-rate" ${statusOf(it) !== 'unopened' && !it.rating ? '' : 'hidden'}>
         <p class="hint" style="margin:0">食べた感想をつけましょう</p>
@@ -10100,7 +10104,7 @@ function monthPost(){
     on('maker') ? `推しメーカー：${ms.topMaker || '—'}` : '',
     on('best') ? `月間ベスト：${monthBest(all, key).name || '—'}` : '',
     on('days') ? `記録した日 ${days}日` : '',
-    on('suggest') && sug ? `カタログに提案 ${sug}件` : '',
+    on('suggest') && sug ? `みんなのカタログに提案 ${sug}件` : '',
     on('ach') ? gl : '',
     on('tags') ? POST_TAGS : ''].filter(Boolean).join('\n');
 }
@@ -10362,8 +10366,8 @@ function matchListHTML(){
       if (h) rows.push(`<div class="cm-row"><b>${esc(it.name)}</b>${h}</div>`);
     }
   }
-  return rows.length ? `<div class="panel" id="match-panel"><h3>カタログと名前をそろえる<span class="s">${rows.length}件</span></h3>
-    <p class="hint" style="margin:0">カタログに入っていない名前で記録したグミのうち、近いグミがカタログに入ったものです。</p>
+  return rows.length ? `<div class="panel" id="match-panel"><h3>みんなのカタログと名前をそろえる<span class="s">${rows.length}件</span></h3>
+    <p class="hint" style="margin:0">みんなのカタログにない名前で記録したグミのうち、あとから近いグミが追加されたものです。</p>
     ${rows.length > 1 ? '<div class="btn-row"><button type="button" class="btn sm" id="ma-open">まとめて確認する</button></div>' : ''}${rows.join('')}</div>` : '';
 }
 /* ========== カタログにないグミの一覧 ==========
@@ -10392,12 +10396,12 @@ function renderNotCat(){
     }
     const nf = newFlavorOf(it);
     other.push(`<div class="nc-row">${head}${nf ? newFlavorHTML(it, nf)
-      : `<p class="suggest hint">${S.nameSkip.includes(it.name) ? '「ちがう」を選んだグミです。' : 'カタログに近いグミがありません。'}<a ${sgAttrs(sgData(it))}>カタログに提案する</a></p>`}</div>`);
+      : `<p class="suggest hint">${S.nameSkip.includes(it.name) ? '「ちがう」を選んだグミです。' : 'みんなのカタログに近いグミがありません。'}<a ${sgAttrs(sgData(it))}>みんなのカタログに提案する</a></p>`}</div>`);
   }
   $('#nc-list').innerHTML = (match.length || other.length)
-    ? (match.length ? `<p class="nc-h">近いグミがカタログにあるもの（${match.length}）</p>${match.join('')}` : '')
-      + (other.length ? `<p class="nc-h">カタログにないもの（${other.length}）</p><p class="hint" style="margin:0">提案いただいた商品は、確認後にカタログへ追加します。</p>${other.join('')}` : '')
-    : '<p class="hint">記録したグミは、全てカタログに登録されています。</p>';
+    ? (match.length ? `<p class="nc-h">近いグミがみんなのカタログにあるもの（${match.length}）</p>${match.join('')}` : '')
+      + (other.length ? `<p class="nc-h">みんなのカタログにないもの（${other.length}）</p><p class="hint" style="margin:0">提案いただいた商品は、確認後にみんなのカタログへ追加します。</p>${other.join('')}` : '')
+    : '<p class="hint">記録したグミは、全てみんなのカタログに登録されています。</p>';
 }
 function openNotCat(){
   renderNotCat();
@@ -10514,7 +10518,7 @@ $('#ma-go').addEventListener('click', async () => {
     }
     closeSheet('#sh-matchall');
     if (skips) renderAll();
-    toast(names ? `${names}種類（${n}件）の記録をカタログの名前にしました${skips ? `（${skips}種類は候補を出さないようにしました）` : ''}`
+    toast(names ? `${names}種類（${n}件）の記録をみんなのカタログの名前にしました${skips ? `（${skips}種類は候補を出さないようにしました）` : ''}`
       : skips ? `${skips}種類のグミに候補を出さないようにしました` : '何も変えませんでした');
     if (!$('#sh-settings') || !$('#sh-settings').hidden) renderSettings();
   }
@@ -10579,7 +10583,7 @@ function renderSetBadge(){
   const n = matchCands().length;
   b.hidden = !n;
   b.textContent = n > 99 ? '99+' : n;
-  $('#btn-settings').setAttribute('aria-label', n ? `設定とデータ（カタログと名前をそろえられるグミ ${n}件）` : '設定とデータ');
+  $('#btn-settings').setAttribute('aria-label', n ? `設定とデータ（みんなのカタログと名前をそろえられるグミ ${n}件）` : '設定とデータ');
 }
 function renderNewsBadge(){
   const dot = $('#news-dot');
@@ -10590,7 +10594,7 @@ function renderNewsBadge(){
 }
 // お知らせシートのタブと一覧を描きます
 function renderNews(){
-  $('#upd-seg').innerHTML = [['app','アプリ'],['cat','カタログ']].map(([k, n]) => `<button type="button" role="tab" data-upd="${k}" aria-checked="${UPD_TAB === k}" aria-selected="${UPD_TAB === k}">${n}${unread(k) && UPD_TAB !== k ? '<span class="tab-dot" aria-label="新着"></span>' : ''}</button>`).join('');
+  $('#upd-seg').innerHTML = [['app','アプリ'],['cat','みんなのカタログ']].map(([k, n]) => `<button type="button" role="tab" data-upd="${k}" aria-checked="${UPD_TAB === k}" aria-selected="${UPD_TAB === k}">${n}${unread(k) && UPD_TAB !== k ? '<span class="tab-dot" aria-label="新着"></span>' : ''}</button>`).join('');
   $('#upd-list').innerHTML = updListHTML();
   markSeen(UPD_TAB);
   renderNewsBadge();   // いま画面に出ているものは「読んだ」ことにします
@@ -10621,7 +10625,7 @@ function updListHTML(){
   const allDays = [...groups.keys()].sort().reverse(), days = UPD_ALL ? allDays : allDays.slice(0, UPD_FIRST);
   if (!days.length) return '<p class="hint" style="margin:0">まだ追加されたグミはありません。</p>';
   return `<ul class="updates">${days.map(day => { const [, m, d] = day.split('-').map(Number), list = groups.get(day);
-    return `<li><details class="u-group"><summary><span class="u-at num">${m}/${d}<span class="u-v">カタログ</span>${day > (base.cat || '') ? NEW : ''}</span>
+    return `<li><details class="u-group"><summary><span class="u-at num">${m}/${d}<span class="u-v">みんなのカタログ</span>${day > (base.cat || '') ? NEW : ''}</span>
       <span class="u-t">新たに<b class="num">${list.length}</b>件のグミを追加しました</span></summary>
       <ul class="u-items">${list.map(c => `<li><b>${esc(c.n)}</b><span class="u-mk">${esc(c.m)}</span>${c.f && c.f.length ? `<br><span class="u-f">${c.f.map(esc).join('・')}</span>` : ''}</li>`).join('')}</ul></details></li>`; }).join('')}</ul>${more(allDays.length)}`;
 }
@@ -10652,7 +10656,7 @@ function storageHTML(){
 // 設定シートの中身を描き、書き出し・読み込みのボタンに動きをつけます
 // 設定で開いているグループ（'' ならメニュー）と、グループの見出しです
 let SET_GRP = '';
-const SET_GRPS = {data:'データ', look:'見た目', catalog:'カタログについて', input:'記録の候補', share:'共有の文章'};
+const SET_GRPS = {data:'データ', look:'見た目', catalog:'みんなのカタログについて', input:'記録の候補', share:'共有の文章'};
 function renderSettings(){
   // お店の候補などの部品は、本体のHTMLを入れたあとで描きます
   setTimeout(() => {
@@ -10674,11 +10678,11 @@ function renderSettings(){
   $('#set-title').textContent = SET_GRPS[g] || '設定とデータ';
   $('#set-back').hidden = !g;
   $('#settings-body').innerHTML = `
-    <p class="set-sec" ${g ? 'hidden' : ''}>グミカタログ</p>
+    <p class="set-sec" ${g ? 'hidden' : ''}>みんなのカタログ</p>
     <div class="set-menu" ${g ? 'hidden' : ''}>
-      <button type="button" class="set-item" id="nc-open">${inner('🔍', 'カタログにないグミ', ncN ? `${ncN}種類・${mcN ? '名前をそろえる／' : ''}提案する` : '記録したグミは、全てカタログに登録されています', mcN || '')}</button>
-      <a class="set-item" ${sgAttrs({})}>${inner('📮', '新しいグミを提案する', 'カタログにないグミを提案できます')}</a>
-      ${item('catalog', '📖', 'カタログについて', `${catList().length}シリーズ・最終更新 ${esc(REMOTE_CAT_AT || CATALOG_AT)}`)}
+      <button type="button" class="set-item" id="nc-open">${inner('🔍', 'みんなのカタログにないグミ', ncN ? `${ncN}種類・${mcN ? '名前をそろえる／' : ''}提案する` : '記録したグミは、全てみんなのカタログに登録されています', mcN || '')}</button>
+      <a class="set-item" ${sgAttrs({})}>${inner('📮', '新しいグミを提案する', 'みんなのカタログにないグミを提案できます')}</a>
+      ${item('catalog', '📖', 'みんなのカタログについて', `${catList().length}シリーズ・最終更新 ${esc(REMOTE_CAT_AT || CATALOG_AT)}`)}
     </div>
     <p class="set-sec" ${g ? 'hidden' : ''}>設定</p>
     <div class="set-menu" ${g ? 'hidden' : ''}>
@@ -10708,11 +10712,11 @@ function renderSettings(){
     <div class="panel"><h3>表示</h3><div id="stock-toggle"></div></div>
     </div>
     <div class="set-grp" ${g === 'catalog' ? '' : 'hidden'}>
-    <div class="panel"><h3>グミカタログ</h3>
-      <p>名前の候補に使用するカタログです。メーカーの公式サイトをもとに更新しています。</p>
-      <div class="btn-row"><button type="button" class="btn sm" data-catopen>カタログを検索する</button><a class="btn sm" ${sgAttrs({})}>新しいグミを提案する</a></div>
-      <p class="hint" style="margin:0">カタログにないグミは、フォームから提案できます。確認後にカタログへ追加します。</p>
-      ${CAT_PROBLEMS.length ? `<p class="cat-problems">カタログの表に読めない所があります（その行は空欄として扱っています）：<br>${CAT_PROBLEMS.slice(0, 10).map(esc).join('<br>')}${CAT_PROBLEMS.length > 10 ? `<br>ほか${CAT_PROBLEMS.length - 10}件` : ''}</p>` : ''}
+    <div class="panel"><h3>みんなのカタログ</h3>
+      <p>ぐみろぐに登録されている、すべてのグミの一覧です（自分の記録だけではありません）。名前の候補にも使います。メーカーの公式サイトと、みなさんからの提案をもとに更新しています。</p>
+      <div class="btn-row"><button type="button" class="btn sm" data-catopen>みんなのカタログでさがす</button><a class="btn sm" ${sgAttrs({})}>新しいグミを提案する</a></div>
+      <p class="hint" style="margin:0">みんなのカタログにないグミは、フォームから提案できます。確認後に追加します。</p>
+      ${CAT_PROBLEMS.length ? `<p class="cat-problems">みんなのカタログの表に読めない所があります（その行は空欄として扱っています）：<br>${CAT_PROBLEMS.slice(0, 10).map(esc).join('<br>')}${CAT_PROBLEMS.length > 10 ? `<br>ほか${CAT_PROBLEMS.length - 10}件` : ''}</p>` : ''}
       <p>登録数：<b class="num">${catList().length}</b>シリーズ　最終更新：${esc(REMOTE_CAT_AT || CATALOG_AT)}</p></div>
     ${mlH}
     </div>
@@ -10923,11 +10927,11 @@ $('#q').addEventListener('input', e => {
   renderLog();
 });
 /* ========== グミカタログを見る・さがす ==========
-   ログの年月の右にある「カタログ」から開きます。カタログにあるグミを、名前・メーカー・味・値段などでさがせます。
+   ログの年月の右にある「みんなのカタログ」から開きます。カタログにあるグミを、名前・メーカー・味・値段などでさがせます。
    商品をタップすると味ごとの一覧が開き、そこからそのまま記録をはじめられます。 */
 
 // ログの年月の右に置く入口ボタンです（さがせることが分かるよう、虫眼鏡のアイコンにします）
-const CAT_OPEN_BTN = '<button type="button" class="cat-open" data-catopen aria-label="グミカタログを検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>カタログ検索</button>';
+const CAT_OPEN_BTN = '<button type="button" class="cat-open" data-catopen aria-label="みんなのカタログを検索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>みんなのカタログ</button>';
 // 値段でしぼるときの区切りです（税込みの値段が lo より高く hi 以下）
 const CAT_PRICES = [{k:'', n:'値段'}, {k:'150', n:'〜150円', lo:-1, hi:150}, {k:'200', n:'151〜200円', lo:150, hi:200},
   {k:'300', n:'201〜300円', lo:200, hi:300}, {k:'500', n:'301〜500円', lo:300, hi:500}, {k:'max', n:'501円〜', lo:500, hi:Infinity}];
@@ -11050,10 +11054,10 @@ function renderCatBrowse(){
   };
   const sort = cbSel('cat-sort', '並び順', CAT_SORTS.map(x => [x.k, x.n]), CB.sort, false);
   const shown = list.slice(0, CB.limit);
-  $('#cat-body').innerHTML = `<div class="cat-head"><span class="n"><b class="num">${list.length}</b>件</span>${cbActive() ? '<button type="button" class="cat-clear" id="cat-clear">条件をクリア</button>' : ''}${sort}</div>`
+  $('#cat-body').innerHTML = `<div class="cat-head"><span class="n">${cbActive() ? '' : 'ぜんぶで '}<b class="num">${list.length}</b>件</span>${cbActive() ? '<button type="button" class="cat-clear" id="cat-clear">条件をクリア</button>' : ''}${sort}</div>`
     + `<div class="rows">${shown.length ? shown.map(row).join('') : '<div class="empty">条件に合うグミがありません</div>'}</div>`
     + (list.length > shown.length ? `<button type="button" class="btn ghost cat-more" id="cat-more">もっと見る（あと${list.length - shown.length}件）</button>` : '')
-    + `<p class="cat-foot">値段は税込みのおおよその目安です。カタログにないグミは、提案してもらえるとカタログに追加します。<br><a class="btn sm" ${sgAttrs({})}>新しいグミを提案する</a></p>`;
+    + `<p class="cat-foot">ぐみろぐに登録されている、すべてのグミです。値段は税込みのおおよその目安です。みんなのカタログにないグミは、提案してもらえると追加します。<br><a class="btn sm" ${sgAttrs({})}>新しいグミを提案する</a></p>`;
 }
 function openCatBrowse(){
   CB.limit = 60;
