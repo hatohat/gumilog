@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="452e0644ed"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="b065d8a9f2"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -466,6 +466,11 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .ach-jar em.ok{color:var(--accent-text)}
 #ach-jars{gap:8px}
 #ach-jars .num{font-weight:700;color:var(--ink-2)}
+/* びん図鑑のはじめての案内 */
+.ji-jars{display:flex;justify-content:center;gap:10px;padding:2px 0 10px}
+.ji-jars canvas{flex:1 1 0;min-width:0;max-width:104px;aspect-ratio:199/230;display:block}
+.ji-text{margin:0;text-align:center;font-size:14px;line-height:1.7}
+.ji-text b{color:var(--accent-text)}
 /* お祝いの画面の「新しいびんを獲得しました」 */
 .aw-jar {
   display:flex;
@@ -3593,6 +3598,16 @@ a.set-item{text-decoration:none}
   </div>
 </div>
 
+<!-- ===== びん図鑑のはじめての案内（1 回だけ出ます） ===== -->
+<div class="sheet" id="sh-jarintro" hidden>
+  <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="ji-title">
+    <div class="sheet-h"><h2 id="ji-title">びんを変えられるようになりました！</h2></div>
+    <div class="ji-jars" id="ji-jars" aria-hidden="true"></div>
+    <p class="ji-text" id="ji-text"></p>
+    <div class="sheet-actions sg-actions"><button class="btn ghost" type="button" data-close>あとで</button><button class="btn primary" type="button" id="ji-go">びんを選ぶ</button></div>
+  </div>
+</div>
+
 <!-- ===== 月が変わったあとの「先月のまとめを共有してみませんか？」 ===== -->
 <div class="sheet" id="sh-monthask" hidden>
   <div class="sheet-p" role="dialog" aria-modal="true" aria-labelledby="mk-title">
@@ -3699,6 +3714,7 @@ const LS_UI = 'gumilog-pv.ui.v1';
 const LS_SHOPS = 'gumilog-pv.shops.v1';
 const LS_TAGS = 'gumilog-pv.tags.v1';
 const LS_THEME = 'gumilog-pv.theme.v1';
+const LS_JAR_INTRO = 'gumilog-pv.jarIntro.v1';   // びん図鑑のはじめての案内を出したかどうか
 const LS_JAR = 'gumilog-pv.jar.v1';   // 選んだびん（{id, flip: さかさまか}）
 const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // アプリの変更点だけを、新しい順に並べています。お知らせ → アプリ に表示されます。
@@ -5992,6 +6008,7 @@ function renderJars(){
 }
 // びん図鑑を開きます。id を渡すと、そのびんのところまで動かして目立たせます。
 function openJars(id){
+  if (!isDemo()) lsSet(LS_JAR_INTRO, true);   // 自分で開いた人には、はじめての案内を出しません
   if (!Jar.open) Jar.open = jarOpenSet(achStatus());
   if (id && !Jar.open.has(id)) JR.only = false;
   if ($('#sh-jars').hidden) openSheet('#sh-jars');
@@ -6006,9 +6023,36 @@ function openJars(id){
     setTimeout(() => card.classList.remove('hit'), 1600);
   });
 }
+// はじめてのとき（自分の記録があり、まだびん図鑑を開いたことがないとき）に、1 回だけ案内を出します。
+let jarIntroT = 0;
+function checkJarIntro(){
+  if (isDemo() || S.readOnly || lsGet(LS_JAR_INTRO, false)) return;
+  clearTimeout(jarIntroT);
+  const show = () => {
+    if (lsGet(LS_JAR_INTRO, false) || isDemo()) return;
+    // ほかの画面（記録・称号のお祝いなど）が開いている間は待ちます
+    if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)){
+      jarIntroT = setTimeout(show, 1500);
+      return;
+    }
+    lsSet(LS_JAR_INTRO, true);
+    // 絵は、獲得したびんを 2 つ（称号でもらったものを優先）と、まだ獲得していないびんの影を 1 つ
+    const have = JarArt.list.filter(j => Jar.open.has(j.id)), won = have.filter(j => j.a), lock = JarArt.list.find(j => j.a && !Jar.open.has(j.id));
+    const pics = [...won.slice(-2), ...have.filter(j => !j.a)].slice(0, lock ? 2 : 3).concat(lock || []);
+    $('#ji-jars').innerHTML = pics.map(j => `<canvas data-jarcv="${j.id}"></canvas>`).join('');
+    $('#ji-text').innerHTML = `称号を獲得すると、使えるびんが増えます。<br>いま使えるびんは<b class="num">${have.length}種類</b>です。`;
+    openSheet('#sh-jarintro');
+    jarThumbs($('#ji-jars'));
+  };
+  jarIntroT = setTimeout(show, 1000);
+}
 // 図鑑の中のボタンの動きを登録します。
 function wireJars(){
   $('#jar-change').addEventListener('click', () => openJars());
+  $('#ji-go').addEventListener('click', () => {
+    closeSheet('#sh-jarintro');
+    openJars();
+  });
   for (const cv of [$('#jar'), $('#jr-now')]) cv.addEventListener('pointerdown', e => {
     const r = cv.getBoundingClientRect();
     jarPoke(cv, e.clientX - r.left, e.clientY - r.top);
@@ -8801,6 +8845,7 @@ function renderAll(){
   clearTimeout(achCheckT);
   achCheckT = setTimeout(() => {
     checkAch();
+    checkJarIntro();
     checkMonthAsk();
   }, 400);
   // メーカー名の入力候補（記録に出てくるメーカー＋最初から用意したメーカー）
