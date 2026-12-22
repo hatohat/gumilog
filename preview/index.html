@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="f7a9e42e11"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="9b484f2685"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -2028,7 +2028,7 @@ a.set-item{text-decoration:none}
 .set-item .ic{width:34px;height:34px;border-radius:10px;background:var(--accent-soft);display:grid;place-items:center;font-size:17px}
 .set-item b{display:block;font-size:14px}
 .set-item small{display:block;font-size:12px;color:var(--ink-2);margin-top:1px;line-height:1.4}
-.set-item .badge{font-size:11px;font-weight:700;color:#fff;background:var(--accent);border-radius:999px;padding:2px 7px}
+.set-item .badge{font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:999px;padding:2px 7px}
 .set-item .chev{width:8px;height:8px;border-right:2px solid var(--ink-2);border-top:2px solid var(--ink-2);transform:rotate(45deg)}
 /* 更新履歴の一覧 */
 .updates {
@@ -2209,18 +2209,19 @@ a.set-item{text-decoration:none}
 /* テーマ（色）の選択 */
 .theme-picker {
   display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:8px
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:6px 3px
 }
 .theme-btn {
   width:auto;
   height:auto;
-  padding:8px 4px 6px;
+  padding:8px 0 6px;
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:2px;
-  font-size:11px;
+  font-size:clamp(9px,2.7vw,11px);   /* 5文字の名前が、せまい画面でも1行に入る大きさです */
+  white-space:nowrap;
   color:var(--ink-2)
 }
 .theme-btn[aria-pressed="true"] {
@@ -2714,6 +2715,12 @@ a.set-item{text-decoration:none}
 .tab{font-size:12px;gap:3px;padding:6px 0 9px}
 .tab svg{width:24px;height:24px;padding:3px 14px;box-sizing:content-box;border-radius:999px;transition:background .15s}
 .tab[aria-current="page"] svg{background:var(--accent-soft)}
+/* ===== レインボーのテーマ =====
+   塗りつぶす所だけを虹色にします（applyTheme が :root に data-rb を付けます）。文字がのる所は、濃い色の文字にします */
+:root[data-rb] :is(.btn.primary,.fab,.cam-badge){background:var(--rainbow);color:#2A1638}
+:root[data-rb] :is(.mc-col.now .mc-bar,.bar .fl,.ach-bar > span,.dt-wkc.wk-top i,.switch-row input:checked){background:var(--rainbow)}
+:root[data-rb] .logo span{background:linear-gradient(90deg,#F0445F,#EE7A1C 26%,#CF9A00 44%,#2FA35C 62%,#2487D6 80%,#7B47D1);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root[data-rb] .tab[aria-current="page"] svg,:root[data-rb] .theme-btn[aria-pressed="true"]{background:linear-gradient(135deg,color-mix(in srgb,#FF5C7A 26%,var(--surface)),color-mix(in srgb,#FFD93D 30%,var(--surface)) 38%,color-mix(in srgb,#5CCB6E 26%,var(--surface)) 62%,color-mix(in srgb,#9B6BFF 28%,var(--surface)))}
 /* ===== グミカタログを見る画面 ===== */
 /* ログの年月の右にある入口ボタン */
 /* 年月と袋数は折り返さず、入りきらないときは入口のボタンだけ次の行（右寄せ）に回します */
@@ -3505,6 +3512,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:234, k:'f', at:'2026-12-22 23:30', t:'カラーテーマに「もも」（ピンク）と「レインボー」（虹色）を追加しました。グミの色と同じ10色から選べます。'},
   {v:233, k:'f', at:'2026-12-22 01:59', t:'「グミカタログ」の名前を「みんなのカタログ」に変えました。自分の記録だけでなく、ぐみろぐに登録されているすべてのグミをさがせます。入口には虫眼鏡のマークを付けました。'},
   {v:232, k:'f', at:'2026-12-22 01:48', t:'記録画面の「バーコード」ボタンを大きく、見つけやすくしました。'},
   {v:231, k:'f', at:'2026-12-22 01:48', t:'グミカタログを見られるようにしました。ログの年月の右にある「カタログ」から開き、商品名・メーカー・味・値段・味の色などでさがせます。商品を選ぶと、味ごとにそのまま記録できます。'},
@@ -3663,6 +3671,8 @@ const K = ['bg','surface','surface-2','ink','ink-2','line','accent','accent-ink'
 // グミの色ごとのテーマです
 const THEMES = {
   straw:  [['#FFF5F3','#FFFFFF','#FCE9E7','#3A1830','#80607A','#F1D9DA','#E3346A','#FFFFFF','#FFDCE6'], ['#1C1118','#271922','#33202C','#FBEAF1','#C6A6B8','#42303B','#FF5C8D','#2A0E1C','#4B2234']],
+  // もも: 明るいピンクのアクセントに、濃い色の文字をのせます（いちごより淡く、やわらかいピンクです）
+  peach:  [['#FFF6F9','#FFFFFF','#FFE8F0','#43202F','#7E5968','#F6D8E2','#FF9BBB','#4A1529','#FFE1EB','#B93264'], ['#1D1318','#291C22','#36262D','#FCECF2','#D0AFBC','#46323B','#FFA6C2','#3A1022','#4D2A38','#FFB3CB']],
   orange: [['#FFF6EE','#FFFFFF','#FDEBDC','#3B2112','#85664F','#F2DECB','#C04E12','#FFFFFF','#FFE1C9'], ['#1E140D','#2A1D14','#36261A','#FCEDE2','#CDAE97','#45332A','#FF8A45','#2A1204','#4A2C17']],
   lemon:  [['#FFFBEA','#FFFFFF','#FBF1CC','#332B0E','#7A6E45','#EFE3B5','#946C00','#FFFFFF','#FFF0B3'], ['#1B180C','#262113','#322B18','#FBF4DC','#CBBE91','#423A22','#F5C518','#241B00','#463A12']],
   melon:  [['#F2FAF4','#FFFFFF','#DFF2E5','#13301F','#557563','#CFE8D7','#18814A','#FFFFFF','#CDEFD9'], ['#0F1A14','#17251D','#1F3127','#E6F6EC','#9FC4AE','#2C4134','#4CD38A','#062614','#1D4430']],
@@ -3671,6 +3681,9 @@ const THEMES = {
   cola:   [['#F8F3EF','#FFFFFF','#EEE3DA','#2E1B10','#77604F','#E5D6CA','#8A4B26','#FFFFFF','#F1DCCB'], ['#18110C','#231912','#2E2118','#F6EAE0','#C7AF9C','#3F2F24','#D08A5C','#2A1305','#4A2E1C']],
   // ヨーグルト: 淡いクリーム色のアクセントに、濃い色の文字をのせます。アクセント色の文字は、読みやすいように柔らかいグレーにしています
   milk:   [['#FCFBF8','#FFFFFF','#F3F1EC','#2E2B27','#7A746C','#E8E4DC','#DAD2C5','#3A332B','#F2EEE7','#7E766B'], ['#181715','#22201E','#2C2A27','#F5F2EC','#C2BCB2','#3B3834','#E9E3D9','#26221D','#3A3631','#E9E3D9']],
+  // レインボー: ボタンやバーなどの塗りは虹色のグラデーションにします（CSS の :root[data-rb] の決まり）。
+  // ここの accent は、グラデーションにできない所（文字・線・小さなしるし・共有する画像）に使う1色です
+  rainbow:[['#FAFAFC','#FFFFFF','#F0F0F5','#2B2438','#696277','#E4E3EB','#B8327F','#FFFFFF','#F6E6F3'], ['#15141A','#1F1E26','#2A2833','#F3F0F8','#B9B3C6','#393644','#F28AC8','#2A0B1E','#43283D']],
 };
 // いまダークモードで表示しているかどうかを返します（設定が「自動」なら端末の設定に合わせます）
 function isDarkUI(){
@@ -3683,6 +3696,7 @@ function applyTheme(){
   const st = document.documentElement.style;
   // accent-text（文字に使うアクセント色）が無いテーマでは、アクセント色そのものを使います
   K.forEach((k, i) => st.setProperty('--' + k, set[i] || set[6]));
+  document.documentElement.toggleAttribute('data-rb', isRb(S.theme));   // レインボーなら、塗りを虹色にする印を付けます
 }
 
 /* ========== グミカタログ（よく知られている商品の一覧。値段はおおよその目安です） ==========
@@ -5128,8 +5142,12 @@ function jarDraw(){
   ctx.strokeStyle = line;
   ctx.stroke(jar);
   // ふた
-  ctx.fillStyle = cssv('--accent');
   const lw = (Rr-L)*0.62, lx = (L+Rr)/2 - lw/2;
+  if (isRb(S.theme)){   // レインボーのテーマなら、ふたも虹色にします
+    const g = ctx.createLinearGradient(lx, 0, lx + lw, 0);
+    RAINBOW.forEach((c, i) => g.addColorStop(i / (RAINBOW.length - 1), c));
+    ctx.fillStyle = g;
+  } else ctx.fillStyle = cssv('--accent');
   ctx.beginPath();
   ctx.roundRect ? ctx.roundRect(lx, 4, lw, 18, 7) : ctx.rect(lx,4,lw,18);
   ctx.fill();
