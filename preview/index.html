@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="dae74dc528"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="0e6ac2b534"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -380,6 +380,14 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .jr-cond{font-size:12px;line-height:1.45;color:var(--ink-2)}
 .jr-info .btn{margin-top:2px}
 .jr-info .switch-row{align-self:stretch;margin-top:4px}
+/* カラーテーマ：名前は出さず、くまだけを 1 行に並べます */
+.jr-theme {
+  grid-column:1 / -1;
+  display:flex;
+  gap:2px
+}
+.jr-theme .theme-btn{flex:1 1 0;min-width:0;max-width:52px;padding:6px 0}
+.jr-theme .theme-btn span{display:none}
 .jr-bar {
   display:flex;
   align-items:center;
@@ -3560,6 +3568,7 @@ a.set-item{text-decoration:none}
       <div class="jr-info"><span class="lbl">使用中のびん</span><b id="jr-name"></b><span class="jr-cond" id="jr-cond"></span>
         <button class="btn sm" type="button" id="jr-ach" hidden>称号を見る</button>
         <label class="switch-row" id="jr-flip-row" for="jr-flip" hidden><span><b>さかさま</b></span><input type="checkbox" id="jr-flip" role="switch"></label></div>
+      <div class="jr-theme" id="jr-theme" role="group" aria-label="カラーテーマ"></div>
     </div>
     <div class="jr-bar"><span id="jr-count"></span><div class="seg" id="jr-seg" role="radiogroup" aria-label="表示するびん"><button type="button" role="radio" data-jronly="0" aria-checked="true">全て</button><button type="button" role="radio" data-jronly="1" aria-checked="false">獲得済み</button></div></div>
     <div id="jr-list"></div>
@@ -3696,7 +3705,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
-  {v:240, k:'M', at:'2026-12-23 00:00', t:'びんの見た目を変更できる「びん図鑑」を追加しました。'},
+  {v:240, k:'M', at:'2026-12-23 00:00', t:'びんの見た目とカラーテーマを変更できる「びん図鑑」を追加しました。'},
   {v:239, k:'p', at:'2026-12-23 00:00', t:'ログの検索欄と「閉じる」ボタンの使い勝手を改善しました。'},
   {v:238, k:'p', at:'2026-12-23 00:00', t:'絞り込み中に記録したグミが、ログに表示されない不具合を修正しました。'},
   {v:237, k:'f', at:'2026-12-23 00:00', t:'日付の「今日」「昨日」ボタンを追加しました。先の日付は記録できないように変更しました。'},
@@ -5976,6 +5985,7 @@ function openJars(id){
   if (id && !Jar.open.has(id)) JR.only = false;
   if ($('#sh-jars').hidden) openSheet('#sh-jars');
   jarFit($('#jr-now'));
+  renderThemePicker();
   renderJarNow();
   renderJars();
   const card = id && $('#jr-list').querySelector(`[data-jar="${id}"]`);
@@ -5996,6 +6006,16 @@ function wireJars(){
     setJar(jarNow().id, e.target.checked);
     renderJarNow();
     renderJars();
+  });
+  // カラーテーマ：一覧の位置はそのままで、見えているカードの絵だけを新しい色で描き直します
+  $('#jr-theme').addEventListener('click', e => {
+    const b = e.target.closest('[data-gtheme]');
+    if (!b || b.dataset.gtheme === S.theme) return;
+    setTheme(b.dataset.gtheme);
+    $('#jr-list').querySelectorAll('canvas').forEach(cv => {
+      JR.io.unobserve(cv);
+      JR.io.observe(cv);
+    });
   });
   $('#jr-ach').addEventListener('click', e => openAch(e.currentTarget.dataset.jrach));
   $('#jr-seg').addEventListener('click', e => {
@@ -9105,11 +9125,20 @@ function renderMonthItems(){
   box.innerHTML = MONTH_ITEMS.map(([k, n, h]) => `<label class="switch-row" for="mi-${k}"><span><b>${n}</b>${h ? `<span class="hint">${h}</span>` : ''}</span>
     <input type="checkbox" id="mi-${k}" data-mitem="${k}" role="switch" ${S.monthItems[k] !== false ? 'checked' : ''}></label>`).join('');
 }
-// 設定画面のテーマ（色）を選ぶボタンを描きます。
+// テーマ（色）を選ぶボタンを描きます（設定画面と、びん図鑑の上の 2 か所）。
 function renderThemePicker(){
-  const box = $('#theme-picker');
-  if (!box) return;
-  box.innerHTML = COLORS.filter(c => THEMES[c.k]).map(c => `<button type="button" class="cbtn theme-btn" data-gtheme="${c.k}" aria-pressed="${S.theme === c.k}" aria-label="${c.n}テーマ">${bearSVG(c.k, 26)}<span>${c.n}</span></button>`).join('');
+  for (const box of [$('#theme-picker'), $('#jr-theme')]) if (box) box.innerHTML = COLORS.filter(c => THEMES[c.k]).map(c => `<button type="button" class="cbtn theme-btn" data-gtheme="${c.k}" aria-pressed="${S.theme === c.k}" aria-label="${c.n}テーマ">${bearSVG(c.k, 26)}<span>${c.n}</span></button>`).join('');
+}
+// テーマを k に変えて保存し、画面全体を描き直します。
+function setTheme(k){
+  S.theme = k;
+  lsSet(LS_THEME, S.theme);
+  applyTheme();
+  renderAll();
+  jarDraw();
+  renderThemePicker();
+  clearTimeout(listSaveT);
+  listSaveT = setTimeout(saveSettingsDoc, 600);
 }
 // 候補リスト key（'shops' / 'tags'）の編集画面を描きます：
 // 並んでいる候補（外す・右端のつまみで並べかえ）、追加欄、記録に出てくるけど候補にないもの、最初に戻すボタン。
@@ -9276,14 +9305,7 @@ function wireShopEditor(){
     // テーマのボタン：テーマを変えて画面全体を描き直します。
     const th = e.target.closest('[data-gtheme]');
     if (th){
-      S.theme = th.dataset.gtheme;
-      lsSet(LS_THEME, S.theme);
-      applyTheme();
-      renderAll();
-      jarDraw();
-      renderThemePicker();
-      clearTimeout(listSaveT);
-      listSaveT = setTimeout(saveSettingsDoc, 600);
+      setTheme(th.dataset.gtheme);
       return;
     }
     // 候補リストのボタン：コピー a を変更してから保存します。
