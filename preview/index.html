@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="d0f048dec6"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="6bbeeafa40"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -6310,13 +6310,13 @@ const LOG_OPEN = new Set();
 // 「手持ち」「未開封」の一覧のボタンで食べた状態にした袋です（記録の ID → 変える前の {status, rating}）。
 const LOG_KEEP = new Map();
 
-// 「手持ち」「未開封」の一覧の行です。右に「食べたにする」（食べた袋には「完食にする」）のボタンを付け、
-// （「食べた」だけだと、いまの状態の表示に見えてしまうため、「にする」まで書きます）
+// 「手持ち」「未開封」の一覧の行です。右に「食べたに変更」（食べた袋には「完食に変更」）のボタンを付け、
+// （「食べた」だけだと、いまの状態の表示に見えてしまうため、「に変更」まで書きます）
 // 押したあとは行の下に、おいしさの星と「元に戻す」を出します。
 function quickRowHTML(i, rep, nums){
   const st = statusOf(i), r = i.rating || 0;
   const next = {unopened:['eating', '食べた'], eating:['finished', '完食']}[st];
-  return `<div class="row-q">${rowHTML(i, rep, nums)}${next ? `<button type="button" class="q-eat" data-quick="${esc(i.id)}" data-to="${next[0]}" aria-label="${esc(i.name)}を「${next[1]}」にする">${next[1]}<br>にする</button>` : ''}
+  return `<div class="row-q">${rowHTML(i, rep, nums)}${next ? `<button type="button" class="q-eat" data-quick="${esc(i.id)}" data-to="${next[0]}" aria-label="${esc(i.name)}を「${next[1]}」に変更">${next[1]}<br>に変更</button>` : ''}
     ${LOG_KEEP.has(i.id) ? `<div class="q-rate"><span class="lbl">おいしさ</span><span class="starin">${[1,2,3,4,5].map(n => `<button type="button" data-qstar="${n}" data-qid="${esc(i.id)}" class="${n <= r ? 'on' : ''}" aria-label="${n}つ星" aria-pressed="${n === r}">★</button>`).join('')}</span><button type="button" class="q-undo" data-qundo="${esc(i.id)}">元に戻す</button></div>` : ''}</div>`;
 }
 // 一覧のボタンから、記録 id の一部（patch）だけを変えて保存します
