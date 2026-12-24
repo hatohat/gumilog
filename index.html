@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="91f830e8d9"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐ"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF5F3"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="6f005ad8b4"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐ"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#FFF5F3"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -414,6 +414,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
   gap:8px
 }
 .jr-card {
+  position:relative;
   display:flex;
   flex-direction:column;
   align-items:center;
@@ -430,6 +431,29 @@ h1,h2,h3{text-wrap:balance;margin:0}
 .jr-card:active{transform:scale(.98)}
 .jr-card[aria-pressed="true"]{border-color:var(--accent)}
 .jr-card.lock{background:none}
+/* 「開くたびにランダム」の選び方 */
+.jr-rnd{padding:12px 0 0}
+.jr-rnd .seg{margin-top:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.jr-rnd .seg button{font-size:13px;white-space:nowrap}
+.jr-rnd .hint{margin:8px 0 0}
+.jr-h .btn{margin-left:auto}
+/* びんを選んでいるときは、カードの右上に丸を出し、選んだびんにはチェックをつけます */
+.jr-pick .jr-card:not(.lock)::after {
+  content:"";
+  position:absolute;
+  top:6px;
+  right:6px;
+  width:22px;
+  height:22px;
+  border:2px solid color-mix(in srgb,var(--ink-2) 55%,var(--surface));
+  border-radius:50%;
+  background:var(--surface);
+  pointer-events:none
+}
+.jr-pick .jr-card[aria-pressed="true"]::after {
+  border-color:var(--accent);
+  background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 9.4l3 3 6-6.6'/%3E%3C/svg%3E") center/18px no-repeat
+}
 .jr-card.hit{outline:3px solid var(--accent);outline-offset:2px}
 .jr-card canvas {
   width:100%;
@@ -3434,6 +3458,11 @@ a.set-item{text-decoration:none}
         <label class="switch-row" id="jr-flip-row" for="jr-flip" hidden><span><b>さかさま</b></span><input type="checkbox" id="jr-flip" role="switch"></label></div>
       <div class="jr-theme" id="jr-theme" role="group" aria-label="カラーテーマ"></div>
     </div>
+    <div class="jr-rnd">
+      <label class="switch-row" for="jr-rnd"><span><b>開くたびにランダム</b></span><input type="checkbox" id="jr-rnd" role="switch"></label>
+      <div id="jr-rndbox" hidden><div class="seg" id="jr-rndseg" role="radiogroup" aria-label="ランダムで使うびん"><button type="button" role="radio" data-jrrnd="all">全部から</button><button type="button" role="radio" data-jrrnd="pick">選んだびんから</button></div>
+      <p class="hint" id="jr-rndhint" aria-live="polite"></p></div>
+    </div>
     <div class="jr-bar"><span id="jr-count"></span><div class="seg" id="jr-seg" role="radiogroup" aria-label="表示するびん"><button type="button" role="radio" data-jronly="0" aria-checked="true">全て</button><button type="button" role="radio" data-jronly="1" aria-checked="false">獲得済み</button></div></div>
     <div id="jr-list"></div>
   </div>
@@ -3573,13 +3602,18 @@ const LS_SHOPS = 'gumilog.shops.v1';
 const LS_TAGS = 'gumilog.tags.v1';
 const LS_THEME = 'gumilog.theme.v1';
 const LS_JAR_INTRO = 'gumilog.jarIntro.v1';   // びん図鑑のはじめての案内を出したかどうか
-const LS_JAR = 'gumilog.jar.v1';   // 選んだびん（{id, flip: さかさまか}）
+// 選んだびん（{id, flip: さかさまか, rnd: ランダムの選び方, pool: ランダムで使うびん, last: 最後にランダムで出たびん}）
+const LS_JAR = 'gumilog.jar.v1';
+const jarRndOf = v => v === 'all' || v === 'pick' ? v : '';
+const jarPoolOf = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))] : [];
 const LS_PHOTOS = 'gumilog.photos.v1';
 // アプリの変更点だけを、新しい順に並べています。お知らせ → アプリ に表示されます。
 // k は変更の大きさです。'M'：大きな変更（左の数字が上がる）、'f'：機能の追加（真ん中が上がる）、'p'：修正・改善（右が上がる）。
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:253, k:'p', at:'2026-12-25 01:02', t:'アプリを開いたときに、常にログを表示するように変更しました。'},
+  {v:252, k:'f', at:'2026-12-25 01:02', t:'開くたびに、びんをランダムで変更する機能を追加しました。'},
   {v:251, k:'p', at:'2026-12-25 00:34', t:'端末の「戻る」操作で、開いている画面のみが閉じるように変更しました。'},
   {v:250, k:'p', at:'2026-12-25 00:34', t:'ログの年月を、スクロール中も常に表示するように変更しました。'},
   {v:249, k:'f', at:'2026-12-25 00:34', t:'長期間書き出しをしていない場合の、バックアップのお知らせを追加しました。'},
@@ -4165,6 +4199,9 @@ const S = {
   // ホームのびんの見た目と、さかさまモードです（まだ獲得していないびんなら、使うときに くまぶた にします）
   jar: String((lsGet(LS_JAR, null) || {}).id || 'kuma'),
   jarFlip: !!(lsGet(LS_JAR, null) || {}).flip,
+  // 開くたびにびんを変えるモードです（'': 変えない、'all': 獲得済みの全てから、'pick': jarPool のびんから）
+  jarRnd: jarRndOf((lsGet(LS_JAR, null) || {}).rnd),
+  jarPool: jarPoolOf((lsGet(LS_JAR, null) || {}).pool),
   postTpls: lsGet(LS_POSTTPL, {}) || {},
   monthItems: lsGet(LS_MONTHITEMS, {}) || {},
   nameSkip: (v => Array.isArray(v) ? v : [])(lsGet(LS_NAMESKIP, [])),   // 「カタログに合う名前はない」と使う人が答えた記録の名前です。（上の postTpls は {detail, simple} の形で、使う人が自分で作った共有の文章のテンプレートです。空なら初期のものを使います）
@@ -4349,11 +4386,19 @@ function applySettingsDoc(d){
     renderLog();
     if (!$('#sh-settings').hidden) renderStockToggle();
   }
-  if (d && typeof d.jar === 'string' && (d.jar !== S.jar || !!d.jarFlip !== S.jarFlip)){
-    S.jar = d.jar;
-    S.jarFlip = !!d.jarFlip;
-    lsSet(LS_JAR, {id:S.jar, flip:S.jarFlip});
-    jarSync(true);
+  if (d && typeof d.jar === 'string'){
+    // ランダムの設定がないデータ（前の版で保存したもの）では、いまの設定を残します
+    const rnd = 'jarRnd' in d ? jarRndOf(d.jarRnd) : S.jarRnd, pool = Array.isArray(d.jarPool) ? jarPoolOf(d.jarPool) : S.jarPool;
+    if (d.jar !== S.jar || !!d.jarFlip !== S.jarFlip || rnd !== S.jarRnd || pool.join() !== S.jarPool.join()){
+      const was = jarNow().id + jarFlipped();
+      S.jar = d.jar;
+      S.jarFlip = !!d.jarFlip;
+      S.jarRnd = rnd;
+      S.jarPool = pool;
+      jarRollIfOut();
+      jarSave();
+      if (jarNow().id + jarFlipped() !== was) jarSync(true);
+    }
   }
   if (d && THEMES[d.theme] && d.theme !== S.theme){
     S.theme = d.theme;
@@ -5557,8 +5602,8 @@ const JarArt = (() => {
 
 // びんの状態をまとめたオブジェクトです。
 // bodies: 粒の一覧、R: 粒の半径、raf: アニメーションのID、key: 表示中の月とびん、calm: 動きが落ち着いたフレーム数、
-// open: 使えるびんの id の集まり（称号を調べ終わるまでは null）、layers: 描いておいたびんの絵
-const Jar = { bodies:[], R:14, raf:0, key:'', calm:0, open:null, layers:null };
+// open: 使えるびんの id の集まり（称号を調べ終わるまでは null）、layers: 描いておいたびんの絵、rnd: いまランダムで出ているびんの id
+const Jar = { bodies:[], R:14, raf:0, key:'', calm:0, open:null, layers:null, rnd:'' };
 
 // さかさまモードが使えるようになる称号です（裏グミの日）。
 const JAR_FLIP_ACH = 's-uragumiday';
@@ -5577,10 +5622,9 @@ const jarBySpecial = k => JarArt.list.find(j => j.a === k);
 // 称号 id でもらえるびんの一覧です。
 const jarsOfAch = id => JarArt.list.filter(j => Array.isArray(j.a) && j.a[0] === id);
 // いま使っているびんです。選んだびんがまだ使えないとき（称号が取り消されたときなど）は、くまぶたにします。
-const jarNow = () => {
-  const j = jarById(S.jar);
-  return j && (!Jar.open || Jar.open.has(j.id)) ? j : jarById('kuma');
-};
+// 「開くたびにランダム」のときは、ランダムで出たびんを先に見ます。
+const jarUsable = id => !Jar.open || Jar.open.has(id) ? jarById(id) : undefined;
+const jarNow = () => (S.jarRnd && jarUsable(Jar.rnd)) || jarUsable(S.jar) || jarById('kuma');
 const jarFlipped = () => S.jarFlip && (!Jar.open || Jar.open.has('flip'));
 // いまのびんの形です（さかさまモードなら、ひっくり返した形）。形は作り直さずに使い回します。
 const jarShapes = new Map();
@@ -5818,15 +5862,45 @@ function jarRefresh(st){
   Jar.open = jarOpenSet(st);
   if (jarNow().id + jarFlipped() !== before) jarSync(true);
 }
-// 選んだびん（id）とさかさまの設定を保存して、ホームのびんを変えます。グミは新しいびんに上から落ちてきます。
-function setJar(id, flip = S.jarFlip){
-  S.jar = id;
-  S.jarFlip = !!flip;
-  lsSet(LS_JAR, {id:S.jar, flip:S.jarFlip});
-  jarSync(true, true);
+// びんの設定を端末に保存します。
+const jarSave = () => lsSet(LS_JAR, {id:S.jar, flip:S.jarFlip, rnd:S.jarRnd, pool:S.jarPool, last:Jar.rnd});
+// びんの設定を変えたあとの保存です（端末と、ログイン中ならアカウント）。
+function jarChanged(){
+  jarSave();
   clearTimeout(listSaveT);
   listSaveT = setTimeout(saveSettingsDoc, 600);
 }
+// びん（id）を選びます。グミは新しいびんに上から落ちてきます。ランダムのときは、次に開くまでこのびんを使います。
+function setJar(id){
+  S.jar = id;
+  if (S.jarRnd) Jar.rnd = id;
+  if (S.jarRnd === 'pick' && !S.jarPool.includes(id)) S.jarPool = [...S.jarPool, id];   // お祝いの画面で「使う」を押したびんも、候補に入れます
+  jarChanged();
+  jarSync(true, true);
+}
+// ランダムで使うびんの一覧です（獲得済みのものだけ）。
+function jarChoices(){
+  if (!Jar.open) Jar.open = jarOpenSet(achStatus());
+  return JarArt.list.filter(j => Jar.open.has(j.id) && (S.jarRnd !== 'pick' || S.jarPool.includes(j.id)));
+}
+// ランダムでびんを決めます。候補が 2 つ以上あれば、前と同じびんは続けて出しません。
+function jarRoll(){
+  if (!S.jarRnd) return;
+  const all = jarChoices(), last = Jar.rnd || (lsGet(LS_JAR, null) || {}).last;
+  const list = all.length > 1 ? all.filter(j => j.id !== last) : all;
+  Jar.rnd = list.length ? list[Math.floor(Math.random() * list.length)].id : '';
+  jarSave();
+}
+// いま出ているびんがランダムの候補から外れていたら、選び直します。
+function jarRollIfOut(){
+  if (S.jarRnd && !jarChoices().some(j => j.id === Jar.rnd)) jarRoll();
+}
+// アプリに戻ってきたときも「開いた」と数えます。記録の途中など、ほかの画面を開いているときは変えません。
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !S.jarRnd || [...document.querySelectorAll('.sheet')].some(x => !x.hidden)) return;
+  jarRoll();
+  jarSync(true, true);
+});
 
 /* ========== びん図鑑 ==========
    ホームの「びんを変える」と称号の画面から開きます。称号を獲得するとびんが増えます。
@@ -5892,9 +5966,41 @@ function renderJarNow(){
   $('#jr-flip').checked = jarFlipped();
   jarDraw();
 }
+// ランダムのスイッチ・選び方と、カードの選択中の印を、いまの設定に合わせます（カードの絵は描き直しません）。
+function renderJarPick(){
+  const pick = S.jarRnd === 'pick', now = jarNow().id, pool = new Set(S.jarPool);
+  $('#jr-rnd').checked = !!S.jarRnd;
+  $('#jr-rndbox').hidden = !S.jarRnd;
+  $('#jr-rndseg').querySelectorAll('[data-jrrnd]').forEach(b => b.setAttribute('aria-checked', b.dataset.jrrnd === S.jarRnd));
+  $('#jr-rndhint').innerHTML = pick ? `使うびんを押して選んでください。<b class="num">${jarChoices().length}種類</b>を選択中です。` : 'アプリを開くたびに、獲得済みのびんから1つ選びます。';
+  $('#jr-list').classList.toggle('jr-pick', pick);
+  $('#jr-list').querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', pick ? pool.has(x.dataset.jar) : x.dataset.jar === now));
+  $('#jr-list').querySelectorAll('[data-jrgrp]').forEach(b => {
+    const have = jarsHave(b.dataset.jrgrp);
+    b.hidden = !pick || !have.length;
+    b.textContent = have.every(id => pool.has(id)) ? '全て外す' : '全て選ぶ';
+  });
+}
+// 組 g の、獲得済みのびんの id です。
+const jarsHave = g => JarArt.list.filter(j => j.g === g && Jar.open.has(j.id)).map(j => j.id);
+// ランダムの選び方（mode）と、使うびん（pool）を変えます。
+function setJarRnd(mode, pool = S.jarPool){
+  const was = jarNow().id, on = !S.jarRnd && mode;
+  // 初めて「選んだびんから」にしたときは、いまのびんを選んだ状態から始めます
+  if (mode === 'pick' && !pool.some(id => Jar.open.has(id))) pool = [...pool, was];
+  S.jarRnd = mode;
+  S.jarPool = pool;
+  if (on) Jar.rnd = was;
+  // スイッチを入れたときは、変わることが分かるように、その場で 1 回変えます
+  on ? jarRoll() : jarRollIfOut();
+  jarChanged();
+  if (jarNow().id !== was) jarSync(true, true);
+  renderJarNow();
+  renderJarPick();
+}
 // 図鑑の一覧を作ります。カードの絵は、画面に入ったときに描きます（107 枚を一度に描くと重いためです）。
 function renderJars(){
-  const st = achStatus(), now = jarNow().id, open = Jar.open;
+  const st = achStatus(), open = Jar.open;
   const all = JarArt.list.length, got = JarArt.list.filter(j => open.has(j.id)).length;
   $('#jr-count').innerHTML = `獲得 <b class="num">${got}</b> / ${all}種類`;
   $('#jr-seg').querySelectorAll('[data-jronly]').forEach(b => b.setAttribute('aria-checked', (b.dataset.jronly === '1') === JR.only));
@@ -5902,12 +6008,13 @@ function renderJars(){
     const list = JarArt.list.filter(j => j.g === g), have = list.filter(j => open.has(j.id));
     const show = JR.only ? have : list;
     if (!show.length) return '';
-    return `<h3 class="jr-h">${n}<span class="num">${have.length} / ${list.length}</span></h3><div class="jr-grid">${show.map(j => {
+    return `<h3 class="jr-h">${n}<span class="num">${have.length} / ${list.length}</span><button class="btn sm ghost" type="button" data-jrgrp="${g}" hidden></button></h3><div class="jr-grid">${show.map(j => {
       const ok = open.has(j.id), hide = !ok && j.g === 'secret';
-      return `<button type="button" class="jr-card${ok ? '' : ' lock'}" data-jar="${j.id}" ${ok ? `aria-pressed="${j.id === now}"` : ''}>
+      return `<button type="button" class="jr-card${ok ? '' : ' lock'}" data-jar="${j.id}" ${ok ? 'aria-pressed="false"' : ''}>
         <canvas data-jr="${j.id}" aria-hidden="true"></canvas><b>${hide ? '？？？' : esc(j.n)}</b><span>${esc(jarCond(j))}</span>${ok ? '' : `<em>${jarLeft(j, st)}</em>`}</button>`;
     }).join('')}</div>`;
   }).join('');
+  renderJarPick();
   JR.io && JR.io.disconnect();
   JR.io = new IntersectionObserver(l => l.forEach(e => {
     if (!e.isIntersecting) return;
@@ -5968,9 +6075,16 @@ function wireJars(){
     jarPoke(cv, e.clientX - r.left, e.clientY - r.top);
   });
   $('#jr-flip').addEventListener('change', e => {
-    setJar(jarNow().id, e.target.checked);
+    S.jarFlip = e.target.checked;
+    jarChanged();
+    jarSync(true, true);
     renderJarNow();
     renderJars();
+  });
+  $('#jr-rnd').addEventListener('change', e => setJarRnd(e.target.checked ? (S.jarPool.length ? 'pick' : 'all') : ''));
+  $('#jr-rndseg').addEventListener('click', e => {
+    const b = e.target.closest('[data-jrrnd]');
+    if (b && b.dataset.jrrnd !== S.jarRnd) setJarRnd(b.dataset.jrrnd);
   });
   // カラーテーマ：一覧の位置はそのままで、見えているカードの絵だけを新しい色で描き直します
   $('#jr-theme').addEventListener('click', e => {
@@ -5990,15 +6104,27 @@ function wireJars(){
     renderJars();
   });
   $('#jr-list').addEventListener('click', e => {
+    // ランダムで使うびんを入れかえます（1 種類は残します）
+    const swap = (ids, on) => {
+      const pool = on ? [...new Set([...S.jarPool, ...ids])] : S.jarPool.filter(id => !ids.includes(id));
+      if (!pool.some(id => Jar.open.has(id))) return toast('1種類以上必要です');
+      setJarRnd('pick', pool);
+    };
+    const grp = e.target.closest('[data-jrgrp]');
+    if (grp){
+      const have = jarsHave(grp.dataset.jrgrp);
+      return swap(have, !have.every(id => S.jarPool.includes(id)));
+    }
     const b = e.target.closest('[data-jar]');
     if (!b) return;
     const j = jarById(b.dataset.jar);
     // まだ使えないびん：もらえる称号の画面を開きます（称号がひとつに決まらないびんは、条件をお知らせします）
     if (!Jar.open.has(j.id)) return Array.isArray(j.a) ? openAch(j.a[0]) : toast(`${j.q}と使えるようになります`);
-    if (j.id === jarNow().id) return;
+    if (S.jarRnd === 'pick') return swap([j.id], !S.jarPool.includes(j.id));
+    if (j.id === jarNow().id && j.id === S.jar) return;
     setJar(j.id);
-    $('#jr-list').querySelectorAll('[aria-pressed]').forEach(x => x.setAttribute('aria-pressed', x.dataset.jar === j.id));
     renderJarNow();
+    renderJarPick();
   });
   // 称号のくわしい画面の「もらえるびん」：称号の画面を閉じて、図鑑のそのびんを見せます
   $('#ach-body').addEventListener('click', e => {
@@ -9081,6 +9207,8 @@ const settingsDoc = () => ({kind:'settings',
   theme:S.theme,
   jar:S.jar,
   jarFlip:S.jarFlip,
+  jarRnd:S.jarRnd,
+  jarPool:S.jarPool,
   defStatus:S.defStatus,
   showStock:S.showStock,
   bestPicks:S.bestPicks,
@@ -11867,7 +11995,7 @@ function renderSettings(){
     const recs = clean(), photos = {};
     for (const k of new Set(recs.flatMap(i => [ownKey(i), i.name]))) if (photoOf(k)) photos[k] = photoOf(k);
     const out = {app:'gumilog', format:2, exported:new Date().toISOString(), items:recs, photos,
-      settings:{shops:S.shops, tags:S.tags, theme:S.theme, jar:S.jar, jarFlip:S.jarFlip, defStatus:S.defStatus, showStock:S.showStock, bestPicks:S.bestPicks, postTpls:S.postTpls, nameSkip:S.nameSkip, nameSkipAt:S.nameSkipAt, wish:S.wish}};
+      settings:{shops:S.shops, tags:S.tags, theme:S.theme, jar:S.jar, jarFlip:S.jarFlip, jarRnd:S.jarRnd, jarPool:S.jarPool, defStatus:S.defStatus, showStock:S.showStock, bestPicks:S.bestPicks, postTpls:S.postTpls, nameSkip:S.nameSkip, nameSkipAt:S.nameSkipAt, wish:S.wish}};
     // 書き出した時刻を覚えて、バックアップのお知らせを消します
     if (await save(`gumilog-${stamp}.json`, JSON.stringify(out))) exported();
   };
@@ -11968,10 +12096,13 @@ function renderSettings(){
           jarDraw();
         }
         // びんも、いまが最初のびんのままのときだけ読み込みます
-        if (S.jar === 'kuma' && typeof st.jar === 'string' && jarById(st.jar)){
+        if (S.jar === 'kuma' && !S.jarRnd && typeof st.jar === 'string' && jarById(st.jar)){
           S.jar = st.jar;
           S.jarFlip = !!st.jarFlip;
-          lsSet(LS_JAR, {id:S.jar, flip:S.jarFlip});
+          S.jarRnd = jarRndOf(st.jarRnd);
+          S.jarPool = jarPoolOf(st.jarPool);
+          jarRollIfOut();
+          jarSave();
           jarSync(true);
         }
         if (STATUS.some(x => x.k === st.defStatus)){
@@ -12699,9 +12830,10 @@ $('#set-back').addEventListener('click', () => {
 $('#settings-body').addEventListener('click', e => e.target.closest('#shrink-big') && askShrinkBigNow());
 // シートを開いたまま読み込み直したときに残った、履歴の目印を片づけます
 histSoon();
+jarRoll();
 jarSetup();
-// 前回開いていたタブで始めます（なくなった 'badge' タブは「ぐみ棚」に、'stats' タブは「データ」に読みかえます）
-setTab(['log','cal','ach','shelf'].includes(S.ui.tab) ? S.ui.tab : ({badge:'shelf', stats:'cal'})[S.ui.tab] || 'log');
+// 前回どのタブで閉じても、いつもログから始めます
+setTab('log');
 renderAll();
 connect().catch(() => {});
 // ここから下は、Claude の外（公開サイト）で開いたときだけ行います
