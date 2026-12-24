@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="c7c447511b"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="8c7cb7214f"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -3812,7 +3812,7 @@ const LS_SHOPS = 'gumilog-pv.shops.v1';
 const LS_TAGS = 'gumilog-pv.tags.v1';
 const LS_THEME = 'gumilog-pv.theme.v1';
 const LS_JAR_INTRO = 'gumilog-pv.jarIntro.v1';   // びん図鑑のはじめての案内を出したかどうか
-// 選んだびん（{id, flip: さかさまか, rnd: ランダムの選び方, pool: ランダムで使うびん, last: 最後にランダムで出たびん}）
+// 選んだびん（{id, flip: さかさまか, rnd: ランダムの選び方, pool: ランダムで使うびん, last: 最後にランダムで出たびん, next: 次に開いたときに出すびん}）
 const LS_JAR = 'gumilog-pv.jar.v1';
 const jarRndOf = v => v === 'all' || v === 'pick' ? v : '';
 const jarPoolOf = v => Array.isArray(v) ? [...new Set(v.filter(x => typeof x === 'string'))] : [];
@@ -3822,6 +3822,7 @@ const LS_PHOTOS = 'gumilog-pv.photos.v1';
 // 画面に出す「Ver.2.10.5」のような番号は、k から古い順に数えて決めます（updVer）。v は Claude 版の公開回数です（時刻は日本時間です）。
 // カタログへの追加はここには書きません。お知らせ → カタログ のタブは、カタログの「追加日」の列から読み取ります。
 const UPDATES = [
+  {v:254, k:'M', at:'2026-12-26 12:00', t:'アプリを開いた直後に、びんが切り替わって表示される不具合を修正しました。'},
   {v:253, k:'p', at:'2026-12-25 01:02', t:'アプリを開いたときに、常にログを表示するように変更しました。'},
   {v:252, k:'f', at:'2026-12-25 01:02', t:'開くたびに、びんをランダムで変更する機能を追加しました。'},
   {v:251, k:'p', at:'2026-12-25 00:34', t:'端末の「戻る」操作で、開いている画面のみが閉じるように変更しました。'},
@@ -5812,8 +5813,9 @@ const JarArt = (() => {
 
 // びんの状態をまとめたオブジェクトです。
 // bodies: 粒の一覧、R: 粒の半径、raf: アニメーションのID、key: 表示中の月とびん、calm: 動きが落ち着いたフレーム数、
-// open: 使えるびんの id の集まり（称号を調べ終わるまでは null）、layers: 描いておいたびんの絵、rnd: いまランダムで出ているびんの id
-const Jar = { bodies:[], R:14, raf:0, key:'', calm:0, open:null, layers:null, rnd:'' };
+// open: 使えるびんの id の集まり（称号を調べ終わるまでは null）、layers: 描いておいたびんの絵、rnd: いまランダムで出ているびんの id、
+// stay: 新しい版へ移る途中か（移っている間は、びんを変えません）、left: アプリを離れたときに、次のびんへ変えてあるか
+const Jar = { bodies:[], R:14, raf:0, key:'', calm:0, open:null, layers:null, rnd:'', stay:false, left:false };
 
 // さかさまモードが使えるようになる称号です（裏グミの日）。
 const JAR_FLIP_ACH = 's-uragumiday';
@@ -6100,17 +6102,35 @@ function jarRoll(){
   const all = jarChoices(), last = Jar.rnd || (lsGet(LS_JAR, null) || {}).last;
   const list = all.length > 1 ? all.filter(j => j.id !== last) : all;
   Jar.rnd = list.length ? list[Math.floor(Math.random() * list.length)].id : '';
-  jarSave();
+  jarNote();
+}
+// ランダムで出たびん（last）と、次に開いたときに出すびん（next）だけを書きかえます。
+const jarNote = next => lsSet(LS_JAR, {...(lsGet(LS_JAR, null) || {id:S.jar, flip:S.jarFlip, rnd:S.jarRnd, pool:S.jarPool}), last:Jar.rnd, next});
+// アプリを開いたときのびんを決めます。閉じる前に決めてあれば、そのびんを使います。
+function jarStart(){
+  const next = (lsGet(LS_JAR, null) || {}).next;
+  if (!S.jarRnd || !next || !jarChoices().some(j => j.id === next)) return jarRoll();
+  Jar.rnd = next;
+  jarNote();
 }
 // いま出ているびんがランダムの候補から外れていたら、選び直します。
 function jarRollIfOut(){
   if (S.jarRnd && !jarChoices().some(j => j.id === Jar.rnd)) jarRoll();
 }
-// アプリに戻ってきたときも「開いた」と数えます。記録の途中など、ほかの画面を開いているときは変えません。
+// アプリに戻ってきたときも「開いた」と数えます。目の前で切り替わらないように、アプリを離れたときに次のびんへ変えておきます。
+// 記録の途中など、ほかの画面を開いているときと、新しい版に移るとき（Jar.stay）は変えません。
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden || !S.jarRnd || [...document.querySelectorAll('.sheet')].some(x => !x.hidden)) return;
+  if (!S.jarRnd || Jar.stay) return;
+  if (!document.hidden){
+    Jar.left = false;
+    return jarNote();
+  }
+  if (Jar.left) return;   // 離れた合図が続けて来ても、選び直すのは 1 回だけです
+  if ([...document.querySelectorAll('.sheet')].some(x => !x.hidden)) return;
+  Jar.left = true;
   jarRoll();
-  jarSync(true, true);
+  jarNote(Jar.rnd);
+  jarSync(true);
 });
 
 /* ========== びん図鑑 ==========
@@ -12989,6 +13009,9 @@ function checkUpdate(){
       if (sessionStorage.getItem('gumilog-pv.reloadTo') === m[1]) return;
       sessionStorage.setItem('gumilog-pv.reloadTo', m[1]);
     } catch(e){}
+    // 移った先でも、いまと同じびんを出します
+    Jar.stay = true;
+    if (S.jarRnd) jarNote(Jar.rnd);
     location.replace(location.pathname + '?v=' + m[1]);   // 新しいアドレスにすると、古いキャッシュのページを飛ばせます
   }).catch(() => {});
 }
@@ -13042,7 +13065,7 @@ $('#set-back').addEventListener('click', () => {
 $('#settings-body').addEventListener('click', e => e.target.closest('#shrink-big') && askShrinkBigNow());
 // シートを開いたまま読み込み直したときに残った、履歴の目印を片づけます
 histSoon();
-jarRoll();
+jarStart();
 jarSetup();
 // 前回どのタブで閉じても、いつもログから始めます
 setTab('log');
@@ -13053,6 +13076,9 @@ if (!IN_CLAUDE){
   cloudBoot();
   // iOS のホーム画面に追加したWebアプリは、キャッシュしたページを表示し続けるので、新しい版を探してそちらへ移ります
   checkUpdate();
+  // 新しい版に移ってきたとき（?v=）は、いつものアドレスで端末に残っている古いページも新しくします。
+  // こうしないと、次に開いたときも、先に古い版が出てから新しい版に切り替わります
+  if (/[?&]v=/.test(location.search)) fetch(location.pathname, {cache:'reload'}).catch(() => {});
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') checkUpdate();
   });
