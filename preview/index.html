@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="6bbeeafa40"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="gumilog-build" content="73cac3115e"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="買って食べたグミを記録して、びんに貯めて、Xにポストできるグミ活ログ"><link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png"><link rel="apple-touch-icon" href="../apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="ぐみろぐプレビュー"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="theme-color" content="#E8590C"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style><title>ぐみろぐ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- 文字のフォントは、読み込みが終わるまで画面の表示を待たせないよう、あとから効かせます（最初は端末の文字で出ます） -->
@@ -3017,7 +3017,7 @@ a.set-item{text-decoration:none}
 /* ===== ログの一覧の補助 ===== */
 /* 年月の見出しは、スクロールしても上のバーのすぐ下に残します（--top-h は上のバーの高さ） */
 #list .month > .month-h{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--top-h,57px));z-index:5;background:var(--bg);margin-bottom:-6px;padding-block:8px 6px}
-/* 「手持ち」「未開封」の一覧の行（右に「食べた」ボタン、押したあとは下においしさの星） */
+/* 「手持ち」「未開封」の一覧の行（右に「食べたに変更」ボタン、押したあとは下においしさ・かたさ・すっぱさ） */
 .row-q{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;border-top:1px solid var(--line)}
 .row-q:first-child{border-top:0}
 .row-q .row{border-top:0;padding-right:8px}
@@ -3026,10 +3026,22 @@ a.set-item{text-decoration:none}
 .q-eat{margin-right:12px;padding:7px 11px;border:1.5px solid var(--accent-text);border-radius:12px;background:var(--surface);color:var(--accent-text);font:inherit;font-size:12px;font-weight:700;line-height:1.35;text-align:center;white-space:nowrap}
 .q-eat:active{background:var(--accent-soft)}
 .q-eat:disabled{opacity:.5}
-.q-rate{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:2px 14px 10px}
-.q-rate .lbl{flex:none}
-.q-rate .starin{gap:2px;flex-wrap:nowrap}
-.q-rate .starin button{font-size:27px}
+.q-rate{grid-column:1/-1;display:grid;grid-template-columns:52px minmax(0,1fr);align-items:center;gap:2px 10px;padding:0 14px 10px}
+.q-rate .lbl{white-space:nowrap}
+.q-pick{display:flex;align-items:center;gap:6px;min-width:0}
+.q-rate .starin,.q-rate .shapein{gap:2px;flex-wrap:nowrap;flex:none}
+.q-rate .starin button{font-size:26px}
+.q-rate .pick-lbl{font-size:12px;white-space:nowrap}
+/* 幅のせまいスマホでは、間をつめて、右の言葉と「元に戻す」が切れないようにします */
+@media (max-width:374px){
+  .q-rate{grid-template-columns:auto minmax(0,1fr);column-gap:7px}
+  .q-rate .lbl{font-size:11px;letter-spacing:0}
+  .q-pick{gap:4px}
+  .q-rate .starin,.q-rate .shapein{gap:1px}
+  .q-rate .starin button{font-size:23px;padding:3px 2px}
+  .q-rate .shapein button{padding:4px 2px}
+  .q-rate .pick-lbl{font-size:11px;white-space:normal;line-height:1.2}
+}
 .q-undo{margin-left:auto;flex:none;border:0;background:none;padding:6px 0;font:inherit;font-size:12.5px;font-weight:700;color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
 /* 詳細シートの「お店ごとの値段」 */
 .dt-grid > .dt-shops{grid-column:1/-1}
@@ -3781,7 +3793,7 @@ const UPDATES = [
   {v:249, k:'f', at:'2026-12-25 12:00', t:'長期間書き出しをしていない場合の、バックアップのお知らせを追加しました。'},
   {v:248, k:'f', at:'2026-12-25 12:00', t:'記録の詳細に、お店ごとの値段を追加しました。'},
   {v:247, k:'f', at:'2026-12-25 12:00', t:'みんなのカタログにない値段を知らせる機能を追加しました。'},
-  {v:246, k:'f', at:'2026-12-25 12:00', t:'手持ち・未開封の一覧に、「食べた」に変更するボタンを追加しました。'},
+  {v:246, k:'f', at:'2026-12-25 12:00', t:'手持ち・未開封の一覧から、食べた状態と評価を変更できる機能を追加しました。'},
   {v:245, k:'p', at:'2026-12-25 12:00', t:'みんなのカタログから、自分の記録を確認できるように改善しました。'},
   {v:244, k:'f', at:'2026-12-25 12:00', t:'みんなのカタログに、食べてみたいグミを登録できる「気になる」を追加しました。'},
   {v:243, k:'p', at:'2026-12-24 15:01', t:'一部のグミの色が、実物と異なる不具合を修正しました。'},
@@ -6257,7 +6269,7 @@ function renderLog(){
   });
   if (S.ui.filter === 'new') list = list.filter(i => (i.tags||[]).includes('新商品'));
   if (S.ui.filter === 'five') list = list.filter(i => i.rating === 5);
-  // 一覧のボタンで食べた状態にした袋は、おいしさを付けられるよう、絞り込みを変えるまで一覧に残します
+  // 一覧のボタンで食べた状態にした袋は、おいしさなどを付けられるよう、絞り込みを変えるまで一覧に残します
   if (S.ui.filter === 'unopened') list = list.filter(i => statusOf(i) === 'unopened' || LOG_KEEP.has(i.id));
   if (S.ui.filter === 'stock') list = list.filter(i => statusOf(i) !== 'finished' || LOG_KEEP.has(i.id));
   const quick = ['unopened', 'stock'].includes(S.ui.filter);
@@ -6307,17 +6319,24 @@ function renderLog(){
 
 // まとめた記録のうち、開いているグミの名前です（画面を描き直しても開いたままにします）。
 const LOG_OPEN = new Set();
-// 「手持ち」「未開封」の一覧のボタンで食べた状態にした袋です（記録の ID → 変える前の {status, rating}）。
+// 「手持ち」「未開封」の一覧のボタンで食べた状態にした袋です（記録の ID → 変える前の {status, rating, hard, sour}）。
 const LOG_KEEP = new Map();
 
 // 「手持ち」「未開封」の一覧の行です。右に「食べたに変更」（食べた袋には「完食に変更」）のボタンを付け、
 // （「食べた」だけだと、いまの状態の表示に見えてしまうため、「に変更」まで書きます）
-// 押したあとは行の下に、おいしさの星と「元に戻す」を出します。
+// 押したあとは行の下に、おいしさ・かたさ・すっぱさと「元に戻す」を出します。
 function quickRowHTML(i, rep, nums){
-  const st = statusOf(i), r = i.rating || 0;
+  const st = statusOf(i);
   const next = {unopened:['eating', '食べた'], eating:['finished', '完食']}[st];
   return `<div class="row-q">${rowHTML(i, rep, nums)}${next ? `<button type="button" class="q-eat" data-quick="${esc(i.id)}" data-to="${next[0]}" aria-label="${esc(i.name)}を「${next[1]}」に変更">${next[1]}<br>に変更</button>` : ''}
-    ${LOG_KEEP.has(i.id) ? `<div class="q-rate"><span class="lbl">おいしさ</span><span class="starin">${[1,2,3,4,5].map(n => `<button type="button" data-qstar="${n}" data-qid="${esc(i.id)}" class="${n <= r ? 'on' : ''}" aria-label="${n}つ星" aria-pressed="${n === r}">★</button>`).join('')}</span><button type="button" class="q-undo" data-qundo="${esc(i.id)}">元に戻す</button></div>` : ''}</div>`;
+    ${LOG_KEEP.has(i.id) ? quickRateHTML(i) : ''}</div>`;
+}
+// 行の下に出す、おいしさ・かたさ・すっぱさの欄です（詳細シートと同じ形を、すこし小さく並べます）
+function quickRateHTML(i){
+  const btns = (k, face, name) => [1,2,3,4,5].map(n => `<button type="button" data-qset="${k}" data-v="${n}" data-qid="${esc(i.id)}" class="${k === 'rating' && n <= (i.rating || 0) ? 'on' : ''}" aria-label="${name(n)}" aria-pressed="${n === (i[k] || 0)}">${face(n)}</button>`).join('');
+  const shape = (k, t) => { const v = i[k] || 0; return `<span class="lbl">${t}</span><span class="q-pick"><span class="shapein">${btns(k, n => shapeSVG(k, n, n === v, 22), n => LEVEL_LBL[k][n-1])}</span><span class="pick-lbl${v ? '' : ' none'}">${v ? LEVEL_LBL[k][v-1] : '未記録'}</span></span>`; };
+  return `<div class="q-rate"><span class="lbl">おいしさ</span><span class="q-pick"><span class="starin">${btns('rating', () => '★', n => n + 'つ星')}</span><button type="button" class="q-undo" data-qundo="${esc(i.id)}">元に戻す</button></span>
+    ${shape('hard', 'かたさ')}${shape('sour', 'すっぱさ')}</div>`;
 }
 // 一覧のボタンから、記録 id の一部（patch）だけを変えて保存します
 async function quickPut(id, patch){
@@ -12628,21 +12647,21 @@ $('#app').addEventListener('click', async e => {
     renderLog();
     return;
   }
-  // 「手持ち」「未開封」の一覧：その場で「食べた」「完食」にする・おいしさを付ける・元に戻す
+  // 「手持ち」「未開封」の一覧：その場で「食べた」「完食」にする・おいしさなどを付ける・元に戻す
   const qk = e.target.closest('[data-quick]');
   if (qk){
     const it = realItems().find(i => i.id === qk.dataset.quick);
     if (!it) return;
     qk.disabled = true;
-    if (!LOG_KEEP.has(it.id)) LOG_KEEP.set(it.id, {status:statusOf(it), rating:it.rating ?? null});
+    if (!LOG_KEEP.has(it.id)) LOG_KEEP.set(it.id, {status:statusOf(it), rating:it.rating ?? null, hard:it.hard ?? null, sour:it.sour ?? null});
     quickPut(it.id, {status:qk.dataset.to});
     return;
   }
-  const qs = e.target.closest('[data-qstar]');
+  const qs = e.target.closest('[data-qset]');
   if (qs){
-    const it = realItems().find(i => i.id === qs.dataset.qid), n = +qs.dataset.qstar;
-    // 同じ星をもう一度押すと、評価を取り消します（詳細シートと同じです）
-    if (it) quickPut(it.id, {rating:(it.rating || 0) === n ? null : n});
+    const it = realItems().find(i => i.id === qs.dataset.qid), k = qs.dataset.qset, n = +qs.dataset.v;
+    // 同じものをもう一度押すと、取り消します（詳細シートと同じです）
+    if (it) quickPut(it.id, {[k]:(it[k] || 0) === n ? null : n});
     return;
   }
   const qu = e.target.closest('[data-qundo]');
